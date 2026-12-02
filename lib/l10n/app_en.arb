@@ -1092,6 +1092,18 @@
   "@errorQrNoSecret": {
     "description": "Snackbar when a scanned QR code has no secret."
   },
+  "errorQrImageNone": "No QR code was found in this image.",
+  "@errorQrImageNone": {
+    "description": "Snackbar when a picked image has no QR code."
+  },
+  "errorQrImageUnreadable": "This image could not be read.",
+  "@errorQrImageUnreadable": {
+    "description": "Snackbar when a picked file is not a readable image."
+  },
+  "errorQrImageTooLarge": "This image is too large.",
+  "@errorQrImageTooLarge": {
+    "description": "Snackbar when a picked image file is over the size limit."
+  },
   "errorAddAccountFailed": "Could not add the account. Please try again.",
   "@errorAddAccountFailed": {
     "description": "Snackbar when adding an account fails for another reason."
@@ -1153,9 +1165,17 @@
   "@tooltipSwitchCamera": {
     "description": "Tooltip. Keep short."
   },
+  "tooltipQrFromImage": "Scan from image",
+  "@tooltipQrFromImage": {
+    "description": "Tooltip of the QR scanner button that reads a QR code from a picture. Keep short."
+  },
   "descPositionQr": "Position QR code within frame",
   "@descPositionQr": {
     "description": "Instruction over the camera view."
+  },
+  "descQrImageHint": "Can't point the camera at the code? Tap the picture icon above to read it from an image. Delete the image afterwards: it holds your secret keys.",
+  "@descQrImageHint": {
+    "description": "QR scanner screen: small hint under the framing text about the read-from-image button."
   },
   "actionEnterManually": "Enter manually",
   "@actionEnterManually": {
@@ -2833,6 +2853,26 @@
   "@descFeatures103": {
     "description": "Features screen: text."
   },
+  "descFeatures104": "Import from other apps",
+  "@descFeatures104": {
+    "description": "Features screen: heading of the card about importing accounts from other authenticator apps. Keep short."
+  },
+  "descFeatures105": "Import from other authenticator apps (supported apps listed in Help).",
+  "@descFeatures105": {
+    "description": "Features screen: feature description. Does not name other apps on purpose; 'Help' is the Help screen (same word as titleHelp)."
+  },
+  "descFeatures106": "Review before import",
+  "@descFeatures106": {
+    "description": "Features screen: feature highlight chip."
+  },
+  "descFeatures107": "Password-protected files",
+  "@descFeatures107": {
+    "description": "Features screen: feature highlight chip."
+  },
+  "descFeatures108": "Skips duplicates",
+  "@descFeatures108": {
+    "description": "Features screen: feature highlight chip."
+  },
   "helpHome01": "Help center",
   "@helpHome01": {
     "description": "Help center home: text."
@@ -3019,6 +3059,15 @@
   "helpStart16": "Tip: Always keep the backup recovery codes from your online services in a safe place, in case you lose your phone.",
   "@helpStart16": {
     "description": "Help: getting started: tip box."
+  },
+  "helpStart17": "Can't point the camera at the QR code, for example when moving from Google Authenticator on the same phone? Get a picture of the code onto your phone (such as a photo taken with another device), then tap “{fromImage}” at the top of the scanner screen. Delete the picture afterwards: it holds your secret keys.",
+  "@helpStart17": {
+    "description": "Help: getting started: bullet point. {fromImage} = the current tooltip of the scanner's read-from-image button.",
+    "placeholders": {
+      "fromImage": {
+        "type": "String"
+      }
+    }
   },
   "helpTime01": "Time sync & code drift",
   "@helpTime01": {
@@ -3843,7 +3892,7 @@
       }
     }
   },
-  "descImportReviewHint": "Choose the Google Authenticator accounts to import.",
+  "descImportReviewHint": "Choose the accounts to import.",
   "@descImportReviewHint": {
     "description": "Hint at the top of the import review screen."
   },
@@ -3886,5 +3935,82 @@
   "errorEntryType": "This account is of a type the app does not support.",
   "@errorEntryType": {
     "description": "Reason an account in an export cannot be imported."
+  },
+  "titleOtherAppsSection": "Other apps",
+  "@titleOtherAppsSection": {
+    "description": "Backup screen: heading of the section for importing from other authenticator apps."
+  },
+  "labelImportFromApp": "Import from an app",
+  "@labelImportFromApp": {
+    "description": "Backup screen: button that imports accounts from another authenticator app's export file."
+  },
+  "descImportFromApp": "Aegis or 2FAS export file",
+  "@descImportFromApp": {
+    "description": "Backup screen: subtitle of the import-from-app button; names the supported apps (brand names stay in Latin script)."
+  },
+  "titleExportPassword": "Export password",
+  "@titleExportPassword": {
+    "description": "Dialog title: asks for the password of another app's export file."
+  },
+  "descEnterExportPassword": "This {appName} export is protected. Enter the password you set in {appName}:",
+  "@descEnterExportPassword": {
+    "description": "Dialog text: asks for the export password. {appName} = Aegis or 2FAS (brand name, not translated).",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Aegis"
+      }
+    }
+  },
+  "errorAppImportUnknown": "This file is not an Aegis or 2FAS export.",
+  "@errorAppImportUnknown": {
+    "description": "Snackbar error: the picked file is not a supported export."
+  },
+  "errorAppImportPassword": "Wrong password. Try again.",
+  "@errorAppImportPassword": {
+    "description": "Snackbar error: the export password is wrong."
+  },
+  "errorAppImportDamaged": "This export file is damaged and could not be read.",
+  "@errorAppImportDamaged": {
+    "description": "Snackbar error: the export file is broken."
+  },
+  "errorAppImportTooLarge": "This file is too large, or holds too many accounts.",
+  "@errorAppImportTooLarge": {
+    "description": "Snackbar error: the export file is above the size or account limit."
+  },
+  "errorAppImportEmpty": "This export file has no accounts.",
+  "@errorAppImportEmpty": {
+    "description": "Snackbar error: the export file holds no accounts."
+  },
+  "errorAppImportNoPasswordSlot": "This Aegis export opens only with a fingerprint. In Aegis, set a password, then export again.",
+  "@errorAppImportNoPasswordSlot": {
+    "description": "Snackbar error: the Aegis export has no password slot, only a fingerprint one."
+  },
+  "helpBackup15": "Importing from another app",
+  "@helpBackup15": {
+    "description": "Help: backup and restore: heading."
+  },
+  "helpBackup16": "Go to {settings} → {backupRestore} → tap “{importFromApp}”.",
+  "@helpBackup16": {
+    "description": "Help: backup and restore: bullet point. {settings} = the current name of that menu item or button, {backupRestore} = the current name of that menu item or button, {importFromApp} = the current name of that menu item or button.",
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      },
+      "backupRestore": {
+        "type": "String"
+      },
+      "importFromApp": {
+        "type": "String"
+      }
+    }
+  },
+  "helpBackup17": "Pick an Aegis vault (.json) or a 2FAS backup (.2fas). If it has a password, enter the one you set in that app.",
+  "@helpBackup17": {
+    "description": "Help: backup and restore: bullet point."
+  },
+  "helpBackup18": "Choose which accounts to add. Accounts already in the app are skipped.",
+  "@helpBackup18": {
+    "description": "Help: backup and restore: bullet point."
   }
 }

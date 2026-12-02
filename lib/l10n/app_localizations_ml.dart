@@ -833,6 +833,15 @@ class AppLocalizationsMl extends AppLocalizations {
   String get errorQrNoSecret => 'ഈ QR കോഡിൽ രഹസ്യ കീ ഇല്ല.';
 
   @override
+  String get errorQrImageNone => 'ഈ ചിത്രത്തിൽ QR കോഡ് ഒന്നും കണ്ടെത്തിയില്ല.';
+
+  @override
+  String get errorQrImageUnreadable => 'ഈ ചിത്രം വായിക്കാൻ കഴിഞ്ഞില്ല.';
+
+  @override
+  String get errorQrImageTooLarge => 'ഈ ചിത്രം വളരെ വലുതാണ്.';
+
+  @override
   String get errorAddAccountFailed =>
       'അക്കൗണ്ട് ചേർക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.';
 
@@ -879,7 +888,14 @@ class AppLocalizationsMl extends AppLocalizations {
   String get tooltipSwitchCamera => 'ക്യാമറ മാറ്റുക';
 
   @override
+  String get tooltipQrFromImage => 'ചിത്രം സ്കാൻ ചെയ്യുക';
+
+  @override
   String get descPositionQr => 'QR കോഡ് ചട്ടക്കൂടിനുള്ളിൽ വയ്ക്കുക';
+
+  @override
+  String get descQrImageHint =>
+      'ക്യാമറ കോഡിലേക്ക് തിരിക്കാൻ കഴിയുന്നില്ലേ? ഒരു ചിത്രത്തിൽ നിന്ന് വായിക്കാൻ മുകളിലെ ചിത്ര ഐക്കൺ അമർത്തുക. പിന്നീട് ആ ചിത്രം ഇല്ലാതാക്കുക: അതിൽ നിങ്ങളുടെ രഹസ്യ കീകൾ ഉണ്ട്.';
 
   @override
   String get actionEnterManually => 'സ്വമേധയാ നൽകുക';
@@ -2180,6 +2196,22 @@ class AppLocalizationsMl extends AppLocalizations {
       'ആപ്പിലെ എല്ലാ സുരക്ഷാ സംവിധാനങ്ങളും കോഡ് ഉപകരണങ്ങളും പരിചയപ്പെടുക.';
 
   @override
+  String get descFeatures104 => 'മറ്റ് ആപ്പുകളിൽ നിന്ന്';
+
+  @override
+  String get descFeatures105 =>
+      'മറ്റ് ഓതന്റിക്കേറ്റർ ആപ്പുകളിൽ നിന്ന് അക്കൗണ്ടുകൾ ഇറക്കുമതി ചെയ്യാം (പിന്തുണയുള്ള ആപ്പുകൾ സഹായത്തിൽ കാണാം).';
+
+  @override
+  String get descFeatures106 => 'ഇറക്കും മുൻപ് പരിശോധന';
+
+  @override
+  String get descFeatures107 => 'രഹസ്യവാക്കുള്ള ഫയലുകൾ';
+
+  @override
+  String get descFeatures108 => 'ഇരട്ടിപ്പുകൾ ഒഴിവാക്കും';
+
+  @override
   String get helpHome01 => 'സഹായ കേന്ദ്രം';
 
   @override
@@ -2326,6 +2358,11 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get helpStart16 =>
       'സൂചന: ഫോൺ നഷ്ടപ്പെട്ടാൽ ഉപകരിക്കാൻ, ഓൺലൈൻ സേവനങ്ങൾ നൽകുന്ന വീണ്ടെടുക്കൽ കോഡുകൾ എപ്പോഴും സുരക്ഷിതമായി സൂക്ഷിക്കുക.';
+
+  @override
+  String helpStart17(String fromImage) {
+    return 'ക്യാമറ QR കോഡിലേക്ക് തിരിക്കാൻ കഴിയുന്നില്ലേ (ഉദാഹരണത്തിന്, ഇതേ ഫോണിലെ Google Authenticator-ൽ നിന്ന് മാറുമ്പോൾ)? കോഡിന്റെ ഒരു ചിത്രം ഫോണിൽ എത്തിക്കുക (മറ്റൊരു ഉപകരണം കൊണ്ട് എടുത്ത ഫോട്ടോ പോലെ), എന്നിട്ട് സ്കാനർ സ്ക്രീനിന്റെ മുകളിലുള്ള “$fromImage” അമർത്തുക. പിന്നീട് ആ ചിത്രം ഇല്ലാതാക്കുക: അതിൽ നിങ്ങളുടെ രഹസ്യ കീകൾ ഉണ്ട്.';
+  }
 
   @override
   String get helpTime01 => 'സമയ ക്രമീകരണവും വ്യതിയാനവും';
@@ -2964,7 +3001,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get descImportReviewHint =>
-      'ഇറക്കുമതി ചെയ്യേണ്ട Google Authenticator അക്കൗണ്ടുകൾ തിരഞ്ഞെടുക്കുക.';
+      'ഇറക്കുമതി ചെയ്യേണ്ട അക്കൗണ്ടുകൾ തിരഞ്ഞെടുക്കുക.';
 
   @override
   String get descImportHotpReminder =>
@@ -3002,4 +3039,64 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get errorEntryType =>
       'ഈ അക്കൗണ്ടിന്റെ തരം ആപ്പ് പിന്തുണയ്ക്കുന്നില്ല.';
+
+  @override
+  String get titleOtherAppsSection => 'മറ്റ് ആപ്പുകൾ';
+
+  @override
+  String get labelImportFromApp => 'ആപ്പിൽ നിന്ന് ഇറക്കുക';
+
+  @override
+  String get descImportFromApp => 'Aegis അല്ലെങ്കിൽ 2FAS കയറ്റുമതി ഫയൽ';
+
+  @override
+  String get titleExportPassword => 'കയറ്റുമതി രഹസ്യവാക്ക്';
+
+  @override
+  String descEnterExportPassword(String appName) {
+    return 'ഈ $appName കയറ്റുമതി സംരക്ഷിതമാണ്. $appName-ൽ നൽകിയ രഹസ്യവാക്ക് നൽകുക:';
+  }
+
+  @override
+  String get errorAppImportUnknown =>
+      'ഈ ഫയൽ Aegis അല്ലെങ്കിൽ 2FAS കയറ്റുമതി അല്ല.';
+
+  @override
+  String get errorAppImportPassword =>
+      'രഹസ്യവാക്ക് തെറ്റാണ്. വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get errorAppImportDamaged =>
+      'ഈ കയറ്റുമതി ഫയൽ കേടായതിനാൽ വായിക്കാൻ കഴിഞ്ഞില്ല.';
+
+  @override
+  String get errorAppImportTooLarge =>
+      'ഈ ഫയൽ വളരെ വലുതാണ്, അല്ലെങ്കിൽ അതിൽ വളരെയധികം അക്കൗണ്ടുകളുണ്ട്.';
+
+  @override
+  String get errorAppImportEmpty => 'ഈ കയറ്റുമതി ഫയലിൽ അക്കൗണ്ടുകളൊന്നുമില്ല.';
+
+  @override
+  String get errorAppImportNoPasswordSlot =>
+      'ഈ Aegis കയറ്റുമതി വിരലടയാളം കൊണ്ട് മാത്രമേ തുറക്കൂ. Aegis-ൽ ഒരു രഹസ്യവാക്ക് സജ്ജമാക്കി വീണ്ടും കയറ്റുമതി ചെയ്യുക.';
+
+  @override
+  String get helpBackup15 => 'മറ്റൊരു ആപ്പിൽ നിന്നുള്ള ഇറക്കുമതി';
+
+  @override
+  String helpBackup16(
+    String settings,
+    String backupRestore,
+    String importFromApp,
+  ) {
+    return '$settings → $backupRestore → “$importFromApp” അമർത്തുക.';
+  }
+
+  @override
+  String get helpBackup17 =>
+      'ഒരു Aegis കയറ്റുമതി (.json) അല്ലെങ്കിൽ 2FAS കരുതൽ (.2fas) തിരഞ്ഞെടുക്കുക. അതിന് രഹസ്യവാക്ക് ഉണ്ടെങ്കിൽ, ആ ആപ്പിൽ നൽകിയ രഹസ്യവാക്ക് നൽകുക.';
+
+  @override
+  String get helpBackup18 =>
+      'ചേർക്കേണ്ട അക്കൗണ്ടുകൾ തിരഞ്ഞെടുക്കുക. ആപ്പിൽ ഇതിനകം ഉള്ള അക്കൗണ്ടുകൾ ഒഴിവാക്കും.';
 }

@@ -314,8 +314,19 @@ no public release):
 - `flutter_zxing` and `camera`: QR scanning (`lib/widgets/qr_camera_view.dart`).
   Google Authenticator export QR codes go from `lib/screens/qr_scanner_screen.dart`
   through `lib/services/google_migration_service.dart` to
-  `lib/screens/google_import_review_screen.dart`, then the normal import funnel
-  (`AccountsProvider.importData`)
+  `lib/screens/import_review_screen.dart`, then the normal import funnel
+  (`AccountsProvider.importData`).
+  Aegis and 2FAS export files go from `lib/screens/backup_restore_screen.dart`
+  through `lib/services/app_import_service.dart` (file pick, size check, format
+  detection, background isolate), which calls `aegis_import_service.dart` or
+  `two_fas_import_service.dart`. Both use `import_entry_builder.dart` for the
+  per-account checks. The result is a list of `ImportEntry`
+  (`lib/models/import_entry.dart`, shared with the Google import) shown on the
+  same review screen, then the same import funnel
+  QR codes in a picked image go through `lib/services/qr_image_service.dart`
+  into the same path as a camera scan. Every file-picker import (backup restore,
+  Aegis / 2FAS, QR image) ends by calling `lib/services/file_picker_cleanup.dart`,
+  which deletes the picker's cached copy; `main.dart` also calls it once at start-up.
 - `flutter_secure_storage`: key and secret-material storage
 - `device_state_service` method channel: boot-count checks for adaptive unlock policy
 

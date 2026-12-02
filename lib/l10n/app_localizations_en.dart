@@ -820,6 +820,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorQrNoSecret => 'The secret key is missing from this QR code.';
 
   @override
+  String get errorQrImageNone => 'No QR code was found in this image.';
+
+  @override
+  String get errorQrImageUnreadable => 'This image could not be read.';
+
+  @override
+  String get errorQrImageTooLarge => 'This image is too large.';
+
+  @override
   String get errorAddAccountFailed =>
       'Could not add the account. Please try again.';
 
@@ -866,7 +875,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipSwitchCamera => 'Switch camera';
 
   @override
+  String get tooltipQrFromImage => 'Scan from image';
+
+  @override
   String get descPositionQr => 'Position QR code within frame';
+
+  @override
+  String get descQrImageHint =>
+      'Can\'t point the camera at the code? Tap the picture icon above to read it from an image. Delete the image afterwards: it holds your secret keys.';
 
   @override
   String get actionEnterManually => 'Enter manually';
@@ -2150,6 +2166,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Explore every security safeguard and code tool built into the app.';
 
   @override
+  String get descFeatures104 => 'Import from other apps';
+
+  @override
+  String get descFeatures105 =>
+      'Import from other authenticator apps (supported apps listed in Help).';
+
+  @override
+  String get descFeatures106 => 'Review before import';
+
+  @override
+  String get descFeatures107 => 'Password-protected files';
+
+  @override
+  String get descFeatures108 => 'Skips duplicates';
+
+  @override
   String get helpHome01 => 'Help center';
 
   @override
@@ -2297,6 +2329,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpStart16 =>
       'Tip: Always keep the backup recovery codes from your online services in a safe place, in case you lose your phone.';
+
+  @override
+  String helpStart17(String fromImage) {
+    return 'Can\'t point the camera at the QR code, for example when moving from Google Authenticator on the same phone? Get a picture of the code onto your phone (such as a photo taken with another device), then tap “$fromImage” at the top of the scanner screen. Delete the picture afterwards: it holds your secret keys.';
+  }
 
   @override
   String get helpTime01 => 'Time sync & code drift';
@@ -2930,8 +2967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get descImportReviewHint =>
-      'Choose the Google Authenticator accounts to import.';
+  String get descImportReviewHint => 'Choose the accounts to import.';
 
   @override
   String get descImportHotpReminder =>
@@ -2970,4 +3006,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorEntryType =>
       'This account is of a type the app does not support.';
+
+  @override
+  String get titleOtherAppsSection => 'Other apps';
+
+  @override
+  String get labelImportFromApp => 'Import from an app';
+
+  @override
+  String get descImportFromApp => 'Aegis or 2FAS export file';
+
+  @override
+  String get titleExportPassword => 'Export password';
+
+  @override
+  String descEnterExportPassword(String appName) {
+    return 'This $appName export is protected. Enter the password you set in $appName:';
+  }
+
+  @override
+  String get errorAppImportUnknown =>
+      'This file is not an Aegis or 2FAS export.';
+
+  @override
+  String get errorAppImportPassword => 'Wrong password. Try again.';
+
+  @override
+  String get errorAppImportDamaged =>
+      'This export file is damaged and could not be read.';
+
+  @override
+  String get errorAppImportTooLarge =>
+      'This file is too large, or holds too many accounts.';
+
+  @override
+  String get errorAppImportEmpty => 'This export file has no accounts.';
+
+  @override
+  String get errorAppImportNoPasswordSlot =>
+      'This Aegis export opens only with a fingerprint. In Aegis, set a password, then export again.';
+
+  @override
+  String get helpBackup15 => 'Importing from another app';
+
+  @override
+  String helpBackup16(
+    String settings,
+    String backupRestore,
+    String importFromApp,
+  ) {
+    return 'Go to $settings → $backupRestore → tap “$importFromApp”.';
+  }
+
+  @override
+  String get helpBackup17 =>
+      'Pick an Aegis vault (.json) or a 2FAS backup (.2fas). If it has a password, enter the one you set in that app.';
+
+  @override
+  String get helpBackup18 =>
+      'Choose which accounts to add. Accounts already in the app are skipped.';
 }

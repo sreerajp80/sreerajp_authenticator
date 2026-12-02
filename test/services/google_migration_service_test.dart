@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:base32/base32.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sreerajp_authenticator/models/import_entry.dart';
 import 'package:sreerajp_authenticator/services/google_migration_service.dart';
 
 import 'google_migration_test_data.dart';
@@ -103,7 +104,7 @@ void main() {
     });
 
     test('splits an issuer out of the name', () {
-      GoogleMigrationEntry entry(String name, String issuer) => parse(
+      ImportEntry entry(String name, String issuer) => parse(
         migrationPayload([migrationAccount(name: name, issuer: issuer)]),
       ).entries.single;
 
@@ -257,7 +258,7 @@ void main() {
   });
 
   group('one bad account does not stop the others', () {
-    void expectProblem(List<int> account, GoogleMigrationProblem problem) {
+    void expectProblem(List<int> account, ImportProblem problem) {
       final batch = parse(
         migrationPayload([account, migrationAccount(name: 'good')]),
       );
@@ -270,7 +271,7 @@ void main() {
       for (final value in [4, 99]) {
         expectProblem(
           migrationAccount(algorithm: value),
-          GoogleMigrationProblem.unsupportedAlgorithm,
+          ImportProblem.unsupportedAlgorithm,
         );
       }
     });
@@ -278,7 +279,7 @@ void main() {
     test('unknown digit size', () {
       expectProblem(
         migrationAccount(digits: 3),
-        GoogleMigrationProblem.unsupportedDigits,
+        ImportProblem.unsupportedDigits,
       );
     });
 
@@ -286,7 +287,7 @@ void main() {
       for (final value in [0, 3]) {
         expectProblem(
           migrationAccount(type: value),
-          GoogleMigrationProblem.unsupportedType,
+          ImportProblem.unsupportedType,
         );
       }
     });
@@ -294,11 +295,11 @@ void main() {
     test('missing and short secrets', () {
       expectProblem(
         migrationAccount(secret: const []),
-        GoogleMigrationProblem.missingSecret,
+        ImportProblem.missingSecret,
       );
       expectProblem(
         migrationAccount(secret: const [1, 2, 3]),
-        GoogleMigrationProblem.shortSecret,
+        ImportProblem.shortSecret,
       );
     });
 
@@ -310,35 +311,29 @@ void main() {
             1,
           ),
         ),
-        GoogleMigrationProblem.damaged,
+        ImportProblem.damaged,
       );
     });
 
     test('invalid UTF-8 in a name', () {
-      expectProblem(
-        bytesField(2, const [0xff, 0xfe]),
-        GoogleMigrationProblem.damaged,
-      );
+      expectProblem(bytesField(2, const [0xff, 0xfe]), ImportProblem.damaged);
     });
 
     test('cut-off account', () {
-      expectProblem(
-        Uint8List.fromList([0x0a, 0x7f, 1]),
-        GoogleMigrationProblem.damaged,
-      );
+      expectProblem(Uint8List.fromList([0x0a, 0x7f, 1]), ImportProblem.damaged);
     });
 
     test('no name and no issuer', () {
       expectProblem(
         migrationAccount(name: '', issuer: ''),
-        GoogleMigrationProblem.damaged,
+        ImportProblem.damaged,
       );
     });
 
     test('negative HOTP counter', () {
       expectProblem(
         migrationAccount(type: 1, counter: -1),
-        GoogleMigrationProblem.damaged,
+        ImportProblem.damaged,
       );
     });
 

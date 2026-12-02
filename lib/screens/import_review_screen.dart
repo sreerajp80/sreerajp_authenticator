@@ -1,7 +1,7 @@
-// File Path: sreerajp_authenticator/lib/screens/google_import_review_screen.dart
+// File Path: sreerajp_authenticator/lib/screens/import_review_screen.dart
 // Author: Sreeraj P
-// Description: Lets the user review and choose the accounts found in a Google
-// Authenticator export before they are saved.
+// Description: Lets the user review and choose the accounts found in another
+// app's export (Google Authenticator, Aegis or 2FAS) before they are saved.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -9,20 +9,19 @@ import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
 import '../models/account.dart';
 import '../providers/account_provider.dart';
-import '../services/google_migration_service.dart';
+import '../models/import_entry.dart';
 
-class GoogleImportReviewScreen extends StatefulWidget {
-  final List<GoogleMigrationEntry> entries;
+class ImportReviewScreen extends StatefulWidget {
+  final List<ImportEntry> entries;
 
-  const GoogleImportReviewScreen({super.key, required this.entries});
+  const ImportReviewScreen({super.key, required this.entries});
 
   @override
-  State<GoogleImportReviewScreen> createState() =>
-      _GoogleImportReviewScreenState();
+  State<ImportReviewScreen> createState() => _ImportReviewScreenState();
 }
 
-class _GoogleImportReviewScreenState extends State<GoogleImportReviewScreen> {
-  /// Indexes in [GoogleImportReviewScreen.entries] of accounts already in the
+class _ImportReviewScreenState extends State<ImportReviewScreen> {
+  /// Indexes in [ImportReviewScreen.entries] of accounts already in the
   /// app, or repeated earlier in this export.
   final Set<int> _duplicates = {};
 
@@ -91,16 +90,16 @@ class _GoogleImportReviewScreenState extends State<GoogleImportReviewScreen> {
     if (_duplicates.contains(index)) return l10n.labelAlreadyInApp;
     return switch (widget.entries[index].problem) {
       null => null,
-      GoogleMigrationProblem.damaged => l10n.errorEntryDamaged,
-      GoogleMigrationProblem.missingSecret => l10n.errorEntryNoSecret,
-      GoogleMigrationProblem.shortSecret => l10n.errorEntryShortSecret,
-      GoogleMigrationProblem.unsupportedAlgorithm => l10n.errorEntryAlgorithm,
-      GoogleMigrationProblem.unsupportedDigits => l10n.errorEntryDigits,
-      GoogleMigrationProblem.unsupportedType => l10n.errorEntryType,
+      ImportProblem.damaged => l10n.errorEntryDamaged,
+      ImportProblem.missingSecret => l10n.errorEntryNoSecret,
+      ImportProblem.shortSecret => l10n.errorEntryShortSecret,
+      ImportProblem.unsupportedAlgorithm => l10n.errorEntryAlgorithm,
+      ImportProblem.unsupportedDigits => l10n.errorEntryDigits,
+      ImportProblem.unsupportedType => l10n.errorEntryType,
     };
   }
 
-  String _title(AppLocalizations l10n, GoogleMigrationEntry entry) {
+  String _title(AppLocalizations l10n, ImportEntry entry) {
     final name = entry.displayName;
     if (name.isEmpty) return l10n.labelUnnamedAccount;
     final issuer = entry.displayIssuer;

@@ -89,6 +89,34 @@ class AppConstants {
   // Largest backup file accepted before it is read (same as the sync payload cap).
   static const int backupMaxFileBytes = syncMaxPayloadLine;
 
+  // ─── Import from other apps (Aegis, 2FAS) ─────────────────────────────────
+
+  // The files are untrusted, so every size and cost read from them is capped.
+  static const int appImportMaxFileBytes = backupMaxFileBytes;
+  static const int appImportMaxAccounts = syncMaxAccounts;
+  static const int appImportMaxTextLength = 512;
+  static const int appImportMaxSecretLength = 1024;
+  static const int appImportMinPeriod = 1;
+  static const int appImportMaxPeriod = 3600;
+
+  // Largest image accepted by "scan QR from image", checked before it is read.
+  // Phone photos can be larger than a backup file.
+  static const int qrImageMaxFileBytes = 32 * 1024 * 1024;
+
+  // Aegis sets its own scrypt cost (N, r, p) in the file. scrypt needs about
+  // 128 × N × r bytes of memory, so N × r is capped at 2^20 (128 MB).
+  // Aegis itself uses N = 2^15, r = 8, p = 1 (32 MB).
+  static const int aegisMaxScryptNTimesR = 1 << 20;
+  static const int aegisMaxScryptP = 4;
+  static const int aegisMaxPasswordSlots = 8;
+
+  // Salt sizes accepted in imported files (2FAS uses 256 bytes, Aegis 32).
+  static const int appImportMinSaltBytes = 8;
+  static const int appImportMaxSaltBytes = 512;
+
+  // 2FAS backup key: PBKDF2-HMAC-SHA256, 10,000 rounds, 256-bit key.
+  static const int twoFasPbkdf2Iterations = 10000;
+
   // How long copied secrets stay on the clipboard.
   static const Duration clipboardClearDefault = Duration(seconds: 30);
   static const Duration clipboardClearLong = Duration(seconds: 60);

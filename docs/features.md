@@ -77,6 +77,11 @@ Other details:
 - **Add account**: manual entry form (Account Name, Issuer, Secret Key, Tags, optional Description / Notes), or scan a QR code (`flutter_zxing`).
   The add-account FAB: single tap opens the QR scanner directly, while a long-press opens a bottom-sheet menu allowing the user to choose between QR Scanner or Manual Entry.
   The QR scanner screen has a flashlight/torch toggle button for scanning in low light.
+  It also has a "Scan from image" button: the user picks a picture through the system file
+  picker, and every QR code found in it is handled like a camera scan (`QrImageService`). This
+  is for users who cannot point the camera at the code, for example a Google Authenticator
+  export on the same phone (a photo of the screen taken with another device). Google export
+  parts can be mixed from the camera and from images; one image per tap.
 - **Edit account**: same form, pre-filled (including optional Account Description). Editing the secret key or advanced
   settings (digits/period/algorithm) requires the app to have App Lock turned
   on, and requires re-entering the PIN even if the app is already unlocked.
@@ -168,6 +173,23 @@ Screens: Security, Lock, Permissions. Services: `auth_service.dart`,
 - Only the current backup format (`v3`) can be read. Older formats are refused
   with a message (`docs/security.md` §6); the app has had no public release, so
   no old backups need them.
+
+### Import from another app (Aegis, 2FAS)
+
+- **Where**: Settings → Backup & Restore → "Import from an app". One button; the
+  app reads the picked file and detects the format itself.
+- **Aegis**: vault export (`.json`), plain or password-protected. Encrypted
+  vaults are opened with a password slot (scrypt → AES-256-GCM master key →
+  AES-256-GCM vault). A vault with only a fingerprint slot cannot be opened;
+  the user is told to set a password in Aegis and export again.
+- **2FAS**: backup file (`.2fas`), plain or password-protected
+  (PBKDF2-HMAC-SHA256, 10,000 rounds → AES-256-GCM).
+- **Types**: TOTP, HOTP and Steam. Aegis mOTP and Yandex accounts, and the
+  SHA-224 / SHA-384 / MD5 algorithms, are shown as "not supported".
+- **Review**: the accounts go to the same review screen as the Google
+  Authenticator import (`ImportReviewScreen`). Duplicates (same name + issuer +
+  type) and broken accounts cannot be chosen. A wrong password asks again.
+- Not imported: groups, icons, and Aegis's plain-text URI list export.
 
 ---
 
@@ -277,9 +299,9 @@ server or internet involved in any of them.
 - Manual account entry only supports TOTP with SHA1/256/512; other
   types (HOTP, Steam, Blizzard, YubiKey) require a QR/URI import.
 - Import from other authenticator apps covers Google Authenticator's export
-  QR codes only. Other formats (e.g. Aegis, 2FAS) are not supported. Besides
-  that, only this app's own `.aes` backup file and single-account
-  `otpauth://`/vendor URIs (via QR scan) can be imported.
-- Google Authenticator import skips an account with the same name, issuer and
+  QR codes and Aegis / 2FAS export files (§5). Other apps' formats (andOTP,
+  FreeOTP, Authy, Bitwarden, Microsoft Authenticator, …) are not supported.
+  Groups and icons from Aegis / 2FAS are not imported.
+- Google Authenticator, Aegis and 2FAS imports skip an account with the same name, issuer and
   type as one already in the app, even if its secret differs. That account
   must be added by hand.

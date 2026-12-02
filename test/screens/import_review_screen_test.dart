@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/config/locale_config.dart';
+import 'package:sreerajp_authenticator/models/import_entry.dart';
 import 'package:sreerajp_authenticator/providers/account_provider.dart';
-import 'package:sreerajp_authenticator/screens/google_import_review_screen.dart';
+import 'package:sreerajp_authenticator/screens/import_review_screen.dart';
 import 'package:sreerajp_authenticator/services/database_service.dart';
 import 'package:sreerajp_authenticator/services/google_migration_service.dart';
 
@@ -21,13 +22,13 @@ void main() {
     await tearDownProviderTestEnvironment();
   });
 
-  List<GoogleMigrationEntry> entriesFor(List<List<int>> accounts) =>
+  List<ImportEntry> entriesFor(List<List<int>> accounts) =>
       GoogleMigrationService.parse(migrationLink(migrationPayload(accounts)))
           .entries;
 
   Future<AccountsProvider> pumpScreen(
     WidgetTester tester,
-    List<GoogleMigrationEntry> entries, {
+    List<ImportEntry> entries, {
     bool withExisting = false,
     Locale? locale,
   }) async {
@@ -50,7 +51,7 @@ void main() {
           locale: locale,
           localizationsDelegates: LocaleConfig.localizationsDelegates,
           supportedLocales: LocaleConfig.supportedLocales,
-          home: GoogleImportReviewScreen(entries: entries),
+          home: ImportReviewScreen(entries: entries),
         ),
       ),
     );

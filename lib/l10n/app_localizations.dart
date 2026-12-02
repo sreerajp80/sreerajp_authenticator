@@ -1547,6 +1547,24 @@ abstract class AppLocalizations {
   /// **'The secret key is missing from this QR code.'**
   String get errorQrNoSecret;
 
+  /// Snackbar when a picked image has no QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code was found in this image.'**
+  String get errorQrImageNone;
+
+  /// Snackbar when a picked file is not a readable image.
+  ///
+  /// In en, this message translates to:
+  /// **'This image could not be read.'**
+  String get errorQrImageUnreadable;
+
+  /// Snackbar when a picked image file is over the size limit.
+  ///
+  /// In en, this message translates to:
+  /// **'This image is too large.'**
+  String get errorQrImageTooLarge;
+
   /// Snackbar when adding an account fails for another reason.
   ///
   /// In en, this message translates to:
@@ -1631,11 +1649,23 @@ abstract class AppLocalizations {
   /// **'Switch camera'**
   String get tooltipSwitchCamera;
 
+  /// Tooltip of the QR scanner button that reads a QR code from a picture. Keep short.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan from image'**
+  String get tooltipQrFromImage;
+
   /// Instruction over the camera view.
   ///
   /// In en, this message translates to:
   /// **'Position QR code within frame'**
   String get descPositionQr;
+
+  /// QR scanner screen: small hint under the framing text about the read-from-image button.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t point the camera at the code? Tap the picture icon above to read it from an image. Delete the image afterwards: it holds your secret keys.'**
+  String get descQrImageHint;
 
   /// Button that opens manual entry. Keep short.
   ///
@@ -3905,6 +3935,36 @@ abstract class AppLocalizations {
   /// **'Explore every security safeguard and code tool built into the app.'**
   String get descFeatures103;
 
+  /// Features screen: heading of the card about importing accounts from other authenticator apps. Keep short.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from other apps'**
+  String get descFeatures104;
+
+  /// Features screen: feature description. Does not name other apps on purpose; 'Help' is the Help screen (same word as titleHelp).
+  ///
+  /// In en, this message translates to:
+  /// **'Import from other authenticator apps (supported apps listed in Help).'**
+  String get descFeatures105;
+
+  /// Features screen: feature highlight chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before import'**
+  String get descFeatures106;
+
+  /// Features screen: feature highlight chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Password-protected files'**
+  String get descFeatures107;
+
+  /// Features screen: feature highlight chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skips duplicates'**
+  String get descFeatures108;
+
   /// Help center home: text.
   ///
   /// In en, this message translates to:
@@ -4150,6 +4210,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tip: Always keep the backup recovery codes from your online services in a safe place, in case you lose your phone.'**
   String get helpStart16;
+
+  /// Help: getting started: bullet point. {fromImage} = the current tooltip of the scanner's read-from-image button.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t point the camera at the QR code, for example when moving from Google Authenticator on the same phone? Get a picture of the code onto your phone (such as a photo taken with another device), then tap “{fromImage}” at the top of the scanner screen. Delete the picture afterwards: it holds your secret keys.'**
+  String helpStart17(String fromImage);
 
   /// Help: time sync: text.
   ///
@@ -5158,7 +5224,7 @@ abstract class AppLocalizations {
   /// Hint at the top of the import review screen.
   ///
   /// In en, this message translates to:
-  /// **'Choose the Google Authenticator accounts to import.'**
+  /// **'Choose the accounts to import.'**
   String get descImportReviewHint;
 
   /// Shown after importing HOTP accounts.
@@ -5220,6 +5286,100 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account is of a type the app does not support.'**
   String get errorEntryType;
+
+  /// Backup screen: heading of the section for importing from other authenticator apps.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps'**
+  String get titleOtherAppsSection;
+
+  /// Backup screen: button that imports accounts from another authenticator app's export file.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from an app'**
+  String get labelImportFromApp;
+
+  /// Backup screen: subtitle of the import-from-app button; names the supported apps (brand names stay in Latin script).
+  ///
+  /// In en, this message translates to:
+  /// **'Aegis or 2FAS export file'**
+  String get descImportFromApp;
+
+  /// Dialog title: asks for the password of another app's export file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export password'**
+  String get titleExportPassword;
+
+  /// Dialog text: asks for the export password. {appName} = Aegis or 2FAS (brand name, not translated).
+  ///
+  /// In en, this message translates to:
+  /// **'This {appName} export is protected. Enter the password you set in {appName}:'**
+  String descEnterExportPassword(String appName);
+
+  /// Snackbar error: the picked file is not a supported export.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not an Aegis or 2FAS export.'**
+  String get errorAppImportUnknown;
+
+  /// Snackbar error: the export password is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Try again.'**
+  String get errorAppImportPassword;
+
+  /// Snackbar error: the export file is broken.
+  ///
+  /// In en, this message translates to:
+  /// **'This export file is damaged and could not be read.'**
+  String get errorAppImportDamaged;
+
+  /// Snackbar error: the export file is above the size or account limit.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large, or holds too many accounts.'**
+  String get errorAppImportTooLarge;
+
+  /// Snackbar error: the export file holds no accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'This export file has no accounts.'**
+  String get errorAppImportEmpty;
+
+  /// Snackbar error: the Aegis export has no password slot, only a fingerprint one.
+  ///
+  /// In en, this message translates to:
+  /// **'This Aegis export opens only with a fingerprint. In Aegis, set a password, then export again.'**
+  String get errorAppImportNoPasswordSlot;
+
+  /// Help: backup and restore: heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing from another app'**
+  String get helpBackup15;
+
+  /// Help: backup and restore: bullet point. {settings} = the current name of that menu item or button, {backupRestore} = the current name of that menu item or button, {importFromApp} = the current name of that menu item or button.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to {settings} → {backupRestore} → tap “{importFromApp}”.'**
+  String helpBackup16(
+    String settings,
+    String backupRestore,
+    String importFromApp,
+  );
+
+  /// Help: backup and restore: bullet point.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an Aegis vault (.json) or a 2FAS backup (.2fas). If it has a password, enter the one you set in that app.'**
+  String get helpBackup17;
+
+  /// Help: backup and restore: bullet point.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which accounts to add. Accounts already in the app are skipped.'**
+  String get helpBackup18;
 }
 
 class _AppLocalizationsDelegate

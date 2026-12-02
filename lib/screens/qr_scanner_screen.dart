@@ -12,9 +12,10 @@ import '../models/account.dart';
 import '../providers/account_provider.dart';
 import '../services/google_migration_service.dart';
 import '../services/otp_service.dart';
+import '../services/qr_image_service.dart';
 import '../utils/app_logger.dart';
 import '../widgets/qr_camera_view.dart';
-import 'google_import_review_screen.dart';
+import 'import_review_screen.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
@@ -27,6 +28,9 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   final QrCameraController controller = QrCameraController();
 
   bool isProcessing = false;
+
+  /// True while the image picker is open or an image is being read.
+  bool _readingImage = false;
 
   /// The QR codes scanned so far from a Google Authenticator export.
   final GoogleMigrationCollector _migration = GoogleMigrationCollector();
@@ -77,7 +81,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   void _openMigrationReview() {
     Navigator.of(context).pushReplacement<bool, bool>(
       MaterialPageRoute(
-        builder: (_) => GoogleImportReviewScreen(entries: _migration.entries),
+        builder: (_) => ImportReviewScreen(entries: _migration.entries),
       ),
     );
   }
@@ -104,6 +108,32 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       ),
     );
     if (proceed == true && mounted) _openMigrationReview();
+  }
+
+  /// Reads the QR codes in an image the user picks, and handles each one
+  /// like a camera scan.
+  Future<void> _scanFromImage() async {
+    if (_readingImage || isProcessing) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _readingImage = true);
+    try {
+      final texts = await QrImageService.pickAndRead();
+      if (!mounted || texts == null) return;
+      for (final text in texts) {
+        // An account code closes the screen; stop there.
+        if (!mounted) return;
+        _processQRCode(text);
+      }
+    } on QrImageException catch (e) {
+      if (!mounted) return;
+      _showError(switch (e.code) {
+        QrImageErrorCode.tooLarge => l10n.errorQrImageTooLarge,
+        QrImageErrorCode.unreadable => l10n.errorQrImageUnreadable,
+        QrImageErrorCode.noQrCode => l10n.errorQrImageNone,
+      });
+    } finally {
+      if (mounted) setState(() => _readingImage = false);
+    }
   }
 
   void _processQRCode(String? code) async {
@@ -335,6 +365,11 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
         title: Text(l10n.titleScanQrCode),
         actions: [
           IconButton(
+            icon: const Icon(Icons.image_outlined),
+            onPressed: _readingImage ? null : _scanFromImage,
+            tooltip: l10n.tooltipQrFromImage,
+          ),
+          IconButton(
             icon: const Icon(Icons.flash_on),
             onPressed: () => controller.toggleTorch(),
             tooltip: l10n.tooltipToggleFlash,
@@ -386,6 +421,18 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                           fontWeight: FontWeight.w500,
                         ),
                         textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Text(
+                          l10n.descQrImageHint,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                       if (!_migration.isEmpty) ...[
                         const SizedBox(height: 12),

@@ -77,6 +77,22 @@ class BackupHelpScreen extends StatelessWidget {
                 ],
               ),
 
+              _Section(
+                icon: Icons.move_down,
+                title: l10n.helpBackup15,
+                children: [
+                  _Bullet(
+                    l10n.helpBackup16(
+                      l10n.titleSettings,
+                      l10n.titleBackupRestore,
+                      l10n.labelImportFromApp,
+                    ),
+                  ),
+                  _Bullet(l10n.helpBackup17),
+                  _Bullet(l10n.helpBackup18),
+                ],
+              ),
+
               const SizedBox(height: 8),
               _Footer(l10n.helpBackup14),
             ],

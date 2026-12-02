@@ -8,10 +8,13 @@ import 'package:provider/provider.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
+import '../models/import_entry.dart';
 import '../providers/account_provider.dart';
+import '../services/app_import_service.dart';
 import '../services/export_import_service.dart';
 import '../utils/app_logger.dart';
 import '../providers/settings_provider.dart';
+import 'import_review_screen.dart';
 
 class BackupRestoreScreen extends StatefulWidget {
   const BackupRestoreScreen({super.key});
@@ -198,57 +201,10 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
 
     if (!mounted) return;
 
-    final TextEditingController passwordController = TextEditingController();
-    bool obscurePassword = true;
-    final password = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(_l10n.titleEnterBackupPassword),
-        content: StatefulBuilder(
-          builder: (context, setState) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(_l10n.descEnterBackupPassword),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: passwordController,
-                  obscureText: obscurePassword,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: _l10n.labelPassword,
-                    border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.lock),
-                    suffixIcon: IconButton(
-                      tooltip: obscurePassword
-                          ? _l10n.tooltipShowPassword
-                          : _l10n.tooltipHidePassword,
-                      icon: Icon(
-                        obscurePassword
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                      ),
-                      onPressed: () =>
-                          setState(() => obscurePassword = !obscurePassword),
-                    ),
-                  ),
-                  onSubmitted: (value) => Navigator.pop(context, value),
-                ),
-              ],
-            );
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(_l10n.actionCancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, passwordController.text),
-            child: Text(_l10n.actionRestore),
-          ),
-        ],
-      ),
+    final password = await _askPassword(
+      title: _l10n.titleEnterBackupPassword,
+      message: _l10n.descEnterBackupPassword,
+      actionLabel: _l10n.actionRestore,
     );
 
     if (password == null || password.isEmpty) {
@@ -297,6 +253,130 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         setState(() => _isProcessing = false);
       }
     }
+  }
+
+  /// Imports accounts from an Aegis or 2FAS export file.
+  Future<void> _handleImportFromApp() async {
+    final settingsProvider = context.read<SettingsProvider>();
+    // Keeps the app from locking while the system file picker is open.
+    settingsProvider.setBackupInProgress(true);
+
+    List<ImportEntry>? entries;
+    try {
+      final file = await AppImportService.pickAndRead();
+      if (file == null || !mounted) return;
+      entries = await _readAppImport(file);
+    } on AppImportException catch (e) {
+      // The exception holds only a code, so this logs no file content.
+      AppLogger.error('Import from another app failed', e);
+      _showMessage(_appImportError(e.code), isError: true);
+    } finally {
+      settingsProvider.setBackupInProgress(false);
+      if (mounted && _isProcessing) setState(() => _isProcessing = false);
+    }
+
+    if (entries == null || !mounted) return;
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => ImportReviewScreen(entries: entries!)),
+    );
+  }
+
+  /// Reads the accounts of [file]. Asks for the password again while it is
+  /// wrong. Returns null if the user cancelled.
+  Future<List<ImportEntry>?> _readAppImport(AppImportFile file) async {
+    final appName = switch (file.format) {
+      AppImportFormat.aegis => 'Aegis',
+      AppImportFormat.twoFas => '2FAS',
+    };
+    while (true) {
+      String? password;
+      if (file.needsPassword) {
+        password = await _askPassword(
+          title: _l10n.titleExportPassword,
+          message: _l10n.descEnterExportPassword(appName),
+          actionLabel: _l10n.actionContinue,
+        );
+        if (password == null || password.isEmpty || !mounted) return null;
+      }
+
+      setState(() => _isProcessing = true);
+      try {
+        return await AppImportService.readEntries(file, password: password);
+      } on AppImportException catch (e) {
+        if (e.code != AppImportErrorCode.wrongPassword || !mounted) rethrow;
+        setState(() => _isProcessing = false);
+        _showMessage(_l10n.errorAppImportPassword, isError: true);
+      }
+    }
+  }
+
+  String _appImportError(AppImportErrorCode code) => switch (code) {
+    AppImportErrorCode.unknownFormat => _l10n.errorAppImportUnknown,
+    AppImportErrorCode.wrongPassword => _l10n.errorAppImportPassword,
+    AppImportErrorCode.damaged => _l10n.errorAppImportDamaged,
+    AppImportErrorCode.tooLarge => _l10n.errorAppImportTooLarge,
+    AppImportErrorCode.noAccounts => _l10n.errorAppImportEmpty,
+    AppImportErrorCode.noPasswordSlot => _l10n.errorAppImportNoPasswordSlot,
+  };
+
+  /// Asks for a password. Returns null if the user cancelled.
+  Future<String?> _askPassword({
+    required String title,
+    required String message,
+    required String actionLabel,
+  }) {
+    final TextEditingController passwordController = TextEditingController();
+    bool obscurePassword = true;
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(message),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: passwordController,
+                  obscureText: obscurePassword,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    labelText: _l10n.labelPassword,
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.lock),
+                    suffixIcon: IconButton(
+                      tooltip: obscurePassword
+                          ? _l10n.tooltipShowPassword
+                          : _l10n.tooltipHidePassword,
+                      icon: Icon(
+                        obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () =>
+                          setState(() => obscurePassword = !obscurePassword),
+                    ),
+                  ),
+                  onSubmitted: (value) => Navigator.pop(context, value),
+                ),
+              ],
+            );
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(_l10n.actionCancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, passwordController.text),
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showBackupSavedDialog() {
@@ -491,6 +571,39 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                         subtitle: Text(_l10n.descRestoreFromBackup),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _handleImportEncrypted,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Import From Another App Section
+                    Text(
+                      _l10n.titleOtherAppsSection.toUpperCase(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    Card(
+                      child: ListTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.tertiaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            Icons.move_down,
+                            color: theme.colorScheme.onTertiaryContainer,
+                          ),
+                        ),
+                        title: Text(_l10n.labelImportFromApp),
+                        subtitle: Text(_l10n.descImportFromApp),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _handleImportFromApp,
                       ),
                     ),
 

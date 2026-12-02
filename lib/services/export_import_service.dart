@@ -18,6 +18,7 @@ import '../models/account.dart';
 import '../utils/app_logger.dart';
 import '../utils/constants.dart';
 import 'encryption_service.dart';
+import 'file_picker_cleanup.dart';
 import 'p2p_sync_service.dart';
 
 /// The backup password is wrong or the file is damaged. The UI shows a
@@ -108,21 +109,26 @@ class ExportImportService {
   // Secrets are plaintext — the caller is responsible for encrypting with the
   // device key.
   Future<Map<String, dynamic>?> importAccountsEncrypted(String password) async {
-    final picked = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: ['aes'],
-    );
+    // The picker's cached copy of the backup is deleted after reading.
+    try {
+      final picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: ['aes'],
+      );
 
-    if (picked == null) {
-      return null;
+      if (picked == null) {
+        return null;
+      }
+
+      final path = picked.path;
+      if (path == null) {
+        throw const BackupPasswordException();
+      }
+
+      return await readBackupFile(File(path), password);
+    } finally {
+      await FilePickerCleanup.clearCopies();
     }
-
-    final path = picked.path;
-    if (path == null) {
-      throw const BackupPasswordException();
-    }
-
-    return readBackupFile(File(path), password);
   }
 
   /// Check the size of [file], then read, decrypt and validate it.

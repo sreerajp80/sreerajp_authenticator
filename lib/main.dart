@@ -4,6 +4,8 @@
 // Last Modified: 2025 October 14
 // Description: Main entry point for the Authenticator SP app with lock screen check using routing wrapper pattern
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +15,7 @@ import 'package:sreerajp_authenticator/config/locale_config.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/providers/locale_provider.dart';
 import 'package:sreerajp_authenticator/services/config_service.dart';
+import 'package:sreerajp_authenticator/services/file_picker_cleanup.dart';
 
 // Providers
 import 'providers/theme_provider.dart';
@@ -60,6 +63,9 @@ void main() async {
 
   final localeProvider = LocaleProvider(prefs);
   final appConfig = await ConfigService().load();
+
+  // Removes picker copies left by an import that was stopped half-way.
+  unawaited(FilePickerCleanup.clearCopies());
 
   runApp(MyApp(localeProvider: localeProvider, appConfig: appConfig));
 }

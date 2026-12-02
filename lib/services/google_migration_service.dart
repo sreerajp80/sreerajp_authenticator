@@ -9,6 +9,7 @@ import 'dart:typed_data';
 import 'package:base32/base32.dart';
 
 import '../models/account.dart';
+import '../models/import_entry.dart';
 import '../utils/constants.dart';
 
 enum GoogleMigrationErrorCode { notMigrationLink, malformedData }
@@ -24,42 +25,9 @@ class GoogleMigrationException implements Exception {
   String toString() => 'GoogleMigrationException(${code.name})';
 }
 
-/// Why one account in a QR code cannot be imported.
-enum GoogleMigrationProblem {
-  damaged,
-  missingSecret,
-  shortSecret,
-  unsupportedAlgorithm,
-  unsupportedDigits,
-  unsupportedType,
-}
-
-/// One account in a QR code. Exactly one of [account] and [problem] is set.
-class GoogleMigrationEntry {
-  final String name;
-  final String? issuer;
-  final Account? account;
-  final GoogleMigrationProblem? problem;
-
-  const GoogleMigrationEntry.ok(Account this.account)
-    : name = '',
-      issuer = null,
-      problem = null;
-
-  const GoogleMigrationEntry.problem(
-    GoogleMigrationProblem this.problem, {
-    this.name = '',
-    this.issuer,
-  }) : account = null;
-
-  String get displayName => account?.name ?? name;
-
-  String? get displayIssuer => account?.issuer ?? issuer;
-}
-
 /// The content of one QR code. [batchIndex] counts from 0.
 class GoogleMigrationBatch {
-  final List<GoogleMigrationEntry> entries;
+  final List<ImportEntry> entries;
   final int batchSize;
   final int batchIndex;
   final int batchId;
@@ -124,7 +92,7 @@ class GoogleMigrationService {
   }
 
   static GoogleMigrationBatch _parseBatch(Uint8List bytes) {
-    final entries = <GoogleMigrationEntry>[];
+    final entries = <ImportEntry>[];
     var batchSize = 0;
     var batchIndex = 0;
     var batchId = 0;
@@ -164,7 +132,7 @@ class GoogleMigrationService {
     );
   }
 
-  static GoogleMigrationEntry _parseEntry(Uint8List bytes) {
+  static ImportEntry _parseEntry(Uint8List bytes) {
     Uint8List secret = Uint8List(0);
     var rawName = '';
     var rawIssuer = '';
@@ -197,21 +165,21 @@ class GoogleMigrationService {
         }
       }
     } on _ProtoError {
-      return const GoogleMigrationEntry.problem(GoogleMigrationProblem.damaged);
+      return const ImportEntry.problem(ImportProblem.damaged);
     } on FormatException {
       // Invalid UTF-8 in a name. The exception itself is not kept.
-      return const GoogleMigrationEntry.problem(GoogleMigrationProblem.damaged);
+      return const ImportEntry.problem(ImportProblem.damaged);
     }
 
     final (:name, :issuer) = _splitLabel(rawName, rawIssuer);
 
-    GoogleMigrationEntry problem(GoogleMigrationProblem value) =>
-        GoogleMigrationEntry.problem(value, name: name, issuer: issuer);
+    ImportEntry problem(ImportProblem value) =>
+        ImportEntry.problem(value, name: name, issuer: issuer);
 
     if (name.isEmpty || secret.length > maxSecretBytes) {
-      return problem(GoogleMigrationProblem.damaged);
+      return problem(ImportProblem.damaged);
     }
-    if (secret.isEmpty) return problem(GoogleMigrationProblem.missingSecret);
+    if (secret.isEmpty) return problem(ImportProblem.missingSecret);
 
     final algorithmName = switch (algorithm) {
       0 || 1 => 'SHA1',
@@ -220,7 +188,7 @@ class GoogleMigrationService {
       _ => null,
     };
     if (algorithmName == null) {
-      return problem(GoogleMigrationProblem.unsupportedAlgorithm);
+      return problem(ImportProblem.unsupportedAlgorithm);
     }
 
     final digitCount = switch (digits) {
@@ -229,7 +197,7 @@ class GoogleMigrationService {
       _ => null,
     };
     if (digitCount == null) {
-      return problem(GoogleMigrationProblem.unsupportedDigits);
+      return problem(ImportProblem.unsupportedDigits);
     }
 
     final typeName = switch (type) {
@@ -238,19 +206,19 @@ class GoogleMigrationService {
       _ => null,
     };
     if (typeName == null) {
-      return problem(GoogleMigrationProblem.unsupportedType);
+      return problem(ImportProblem.unsupportedType);
     }
     if (typeName == 'hotp' && counter < 0) {
-      return problem(GoogleMigrationProblem.damaged);
+      return problem(ImportProblem.damaged);
     }
 
     // The app's secret check accepts Base32 letters only, so no '=' padding.
     final encodedSecret = base32.encode(secret).replaceAll('=', '');
     if (encodedSecret.length < AppConstants.minSecretLength) {
-      return problem(GoogleMigrationProblem.shortSecret);
+      return problem(ImportProblem.shortSecret);
     }
 
-    return GoogleMigrationEntry.ok(
+    return ImportEntry.ok(
       Account(
         name: name,
         secret: encodedSecret,
@@ -321,7 +289,7 @@ class GoogleMigrationCollector {
   }
 
   /// All entries so far, in the export's own order.
-  List<GoogleMigrationEntry> get entries {
+  List<ImportEntry> get entries {
     final indexes = _batches.keys.toList()..sort();
     return [for (final index in indexes) ..._batches[index]!.entries];
   }

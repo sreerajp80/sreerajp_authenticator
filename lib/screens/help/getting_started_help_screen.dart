@@ -43,6 +43,7 @@ class GettingStartedHelpScreen extends StatelessWidget {
                   _Bullet(l10n.helpStart04),
                   _Bullet(l10n.helpStart05(appName, l10n.labelQrScanner)),
                   _Bullet(l10n.helpStart06),
+                  _Bullet(l10n.helpStart17(l10n.tooltipQrFromImage)),
                 ],
               ),
 

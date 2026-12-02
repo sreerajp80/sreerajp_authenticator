@@ -250,6 +250,16 @@ class FeaturesScreen extends StatelessWidget {
             l10n.descFeatures100,
           ],
         ),
+        _AppFeature(
+          title: l10n.descFeatures104,
+          description: l10n.descFeatures105,
+          icon: Icons.move_down_outlined,
+          highlights: [
+            l10n.descFeatures106,
+            l10n.descFeatures107,
+            l10n.descFeatures108,
+          ],
+        ),
       ],
     ),
   ];

@@ -831,6 +831,15 @@ class AppLocalizationsSa extends AppLocalizations {
   String get errorQrNoSecret => 'अस्मिन् QR-सङ्केते गुप्तकुञ्चिका नास्ति।';
 
   @override
+  String get errorQrImageNone => 'अस्मिन् चित्रे QR-सङ्केतः न लब्धः।';
+
+  @override
+  String get errorQrImageUnreadable => 'इदं चित्रं पठितुं न शक्यते।';
+
+  @override
+  String get errorQrImageTooLarge => 'इदं चित्रम् अतिबृहत्।';
+
+  @override
   String get errorAddAccountFailed =>
       'विवरणं योजयितुं न शक्तम्। पुनः प्रयत्यताम्।';
 
@@ -876,7 +885,14 @@ class AppLocalizationsSa extends AppLocalizations {
   String get tooltipSwitchCamera => 'छायाग्राहकं परिवर्त्यताम्';
 
   @override
+  String get tooltipQrFromImage => 'चित्रात् अवलोकनम्';
+
+  @override
   String get descPositionQr => 'QR-सङ्केतः चतुरस्रान्तः स्थाप्यताम्';
+
+  @override
+  String get descQrImageHint =>
+      'सङ्केतं प्रति छायाग्राहकं स्थापयितुं न शक्यते चेत्, चित्रात् पठितुम् उपरि स्थितं चित्रचिह्नं स्पृश्यताम्। पश्चात् तत् चित्रं लुप्यताम्, यतः तस्मिन् भवतः गुप्तकुञ्चिकाः सन्ति।';
 
   @override
   String get actionEnterManually => 'स्वहस्तेन दीयताम्';
@@ -2162,6 +2178,22 @@ class AppLocalizationsSa extends AppLocalizations {
       'अनुप्रयोगे अन्तर्निहिताः सर्वाः सुरक्षाव्यवस्थाः सङ्केतसाधनानि च परिचीयन्ताम्।';
 
   @override
+  String get descFeatures104 => 'अन्यानुप्रयोगेभ्यः आनयनम्';
+
+  @override
+  String get descFeatures105 =>
+      'अन्येभ्यः प्रमाणीकरणानुप्रयोगेभ्यः विवरणानि आनेतुं शक्यन्ते (समर्थिताः अनुप्रयोगाः साहाय्ये सूचिताः)।';
+
+  @override
+  String get descFeatures106 => 'आनयनात् पूर्वं परीक्षा';
+
+  @override
+  String get descFeatures107 => 'गुप्तशब्दरक्षिताः सञ्चिकाः';
+
+  @override
+  String get descFeatures108 => 'द्विरुक्तयः त्यज्यन्ते';
+
+  @override
   String get helpHome01 => 'साहाय्यकेन्द्रम्';
 
   @override
@@ -2308,6 +2340,11 @@ class AppLocalizationsSa extends AppLocalizations {
   @override
   String get helpStart16 =>
       'सूचना: दूरभाषनाशे उपयोगाय अन्तर्जालसेवाभिः दत्ताः पुनःप्राप्तिसङ्केताः सदा सुरक्षिते स्थाने रक्ष्यन्ताम्।';
+
+  @override
+  String helpStart17(String fromImage) {
+    return 'QR-सङ्केतं प्रति छायाग्राहकं स्थापयितुं न शक्यते चेत् (यथा अस्मिन्नेव दूरभाषे Google Authenticator इत्यस्मात् परिवर्तने), सङ्केतस्य चित्रं दूरभाषं प्रति आनीयताम् (यथा अन्येन उपकरणेन गृहीतं छायाचित्रम्), ततः अवलोकनपटलस्य उपरि “$fromImage” स्पृश्यताम्। पश्चात् तत् चित्रं लुप्यताम्, यतः तस्मिन् भवतः गुप्तकुञ्चिकाः सन्ति।';
+  }
 
   @override
   String get helpTime01 => 'कालसमन्वयः विचलनं च';
@@ -2942,8 +2979,7 @@ class AppLocalizationsSa extends AppLocalizations {
   }
 
   @override
-  String get descImportReviewHint =>
-      'आनेतव्यानि Google Authenticator-विवरणानि चीयन्ताम्।';
+  String get descImportReviewHint => 'आनेतव्यानि विवरणानि चीयन्ताम्।';
 
   @override
   String get descImportHotpReminder =>
@@ -2980,4 +3016,64 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get errorEntryType => 'अस्य विवरणस्य प्रकारः अनुप्रयोगेन न समर्थ्यते।';
+
+  @override
+  String get titleOtherAppsSection => 'अन्ये अनुप्रयोगाः';
+
+  @override
+  String get labelImportFromApp => 'अनुप्रयोगात् आनयनम्';
+
+  @override
+  String get descImportFromApp => 'Aegis-निर्यातसञ्चिका 2FAS-निर्यातसञ्चिका वा';
+
+  @override
+  String get titleExportPassword => 'निर्यातगुप्तशब्दः';
+
+  @override
+  String descEnterExportPassword(String appName) {
+    return 'इदं $appName-निर्यातं रक्षितम्। $appName-मध्ये निर्धारितः गुप्तशब्दः दीयताम्:';
+  }
+
+  @override
+  String get errorAppImportUnknown =>
+      'इयं सञ्चिका न Aegis-निर्यातः न च 2FAS-निर्यातः।';
+
+  @override
+  String get errorAppImportPassword => 'गुप्तशब्दः अशुद्धः। पुनः प्रयत्यताम्।';
+
+  @override
+  String get errorAppImportDamaged =>
+      'इयं निर्यातसञ्चिका दूषिता, अतः पठितुं न शक्ता।';
+
+  @override
+  String get errorAppImportTooLarge =>
+      'इयं सञ्चिका अतिबृहती, अथवा तस्यां अत्यधिकानि विवरणानि सन्ति।';
+
+  @override
+  String get errorAppImportEmpty =>
+      'अस्यां निर्यातसञ्चिकायां किमपि विवरणं नास्ति।';
+
+  @override
+  String get errorAppImportNoPasswordSlot =>
+      'इदं Aegis-निर्यातं केवलम् अङ्गुलिमुद्रया उद्घाट्यते। Aegis-मध्ये गुप्तशब्दं निर्धार्य पुनः निर्याप्यताम्।';
+
+  @override
+  String get helpBackup15 => 'अन्यानुप्रयोगात् आनयनम्';
+
+  @override
+  String helpBackup16(
+    String settings,
+    String backupRestore,
+    String importFromApp,
+  ) {
+    return '$settings → $backupRestore → “$importFromApp” स्पृश्यताम्।';
+  }
+
+  @override
+  String get helpBackup17 =>
+      'Aegis-निर्यातः (.json) 2FAS-प्रतिलिपिः (.2fas) वा चीयताम्। यदि तस्य गुप्तशब्दः अस्ति, तर्हि तस्मिन् अनुप्रयोगे निर्धारितः गुप्तशब्दः दीयताम्।';
+
+  @override
+  String get helpBackup18 =>
+      'योजनीयानि विवरणानि चीयन्ताम्। अनुप्रयोगे पूर्वमेव विद्यमानानि विवरणानि त्यज्यन्ते।';
 }
