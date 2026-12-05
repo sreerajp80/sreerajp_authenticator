@@ -1139,7 +1139,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleAutoLockTimeout => 'Auto-lock timeout';
 
   @override
-  String get labelLockImmediately => 'Immediately';
+  String get labelLockOnLeaveOnly => 'Only when leaving';
 
   @override
   String labelMinutesCount(int minutes) {
@@ -2470,7 +2470,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpLock07 =>
-      'As soon as you leave the app, switch apps, or lock the phone screen, the app locks. While it is open, it also locks after the auto-lock timeout.';
+      'As soon as you leave the app, switch apps, or lock the phone screen, the app locks. While it is open, it also locks when the screen has not been touched for the auto-lock time.';
 
   @override
   String get helpLock08 =>

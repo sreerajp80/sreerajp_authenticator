@@ -8,9 +8,6 @@ void main() {
 
       expect(config.flavor, AppFlavor.dev);
       expect(config.isDev, isTrue);
-      expect(config.isProd, isFalse);
-      expect(config.appName, 'Authenticator SP Dev');
-      expect(config.environmentName, 'Development');
       expect(config.bannerLabel, 'DEV');
       expect(config.showEnvironmentBanner, isTrue);
       expect(config.enableVerboseLogging, isTrue);
@@ -21,9 +18,6 @@ void main() {
 
       expect(config.flavor, AppFlavor.prod);
       expect(config.isDev, isFalse);
-      expect(config.isProd, isTrue);
-      expect(config.appName, 'Authenticator SP');
-      expect(config.environmentName, 'Production');
       expect(config.bannerLabel, 'PROD');
       expect(config.showEnvironmentBanner, isFalse);
       expect(config.enableVerboseLogging, isFalse);

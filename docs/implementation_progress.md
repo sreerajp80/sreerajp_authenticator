@@ -2,7 +2,7 @@
 
 This document tracks live implementation status and completed tasks for Authenticator SP.
 
-**Last updated:** 2026-10-31
+**Last updated:** 2026-12-05
 
 [Read first: AGENTS.md](../AGENTS.md) | [CLAUDE.md](../CLAUDE.md) | [GUIDELINES_MANIFEST.md](GUIDELINES_MANIFEST.md) | [implementation_plan.md](implementation_plan.md)
 
@@ -12,7 +12,8 @@ This document tracks live implementation status and completed tasks for Authenti
 
 - **Current Release Version:** see `pubspec.yaml`
 - **Profiles Active:** `Core Baseline`, `Production App Extension`, `Sensitive Data Extension`
-- **Documentation Compliance Status:** Adopting the updated guidelines — see [`../plans/20261029_183929_adopt-updated-guidelines.md`](../plans/20261029_183929_adopt-updated-guidelines.md)
+- **Documentation Compliance Status:** Updated guidelines adopted (all phases below done) — see [`../plans/20261029_183929_adopt-updated-guidelines.md`](../plans/20261029_183929_adopt-updated-guidelines.md)
+- **Toolchain:** Flutter 3.50.1 / Dart 3.14, AGP 9.4.1, Kotlin 2.4.20, Gradle 9.8.0 (`plans/20261127_202437_toolchain-upgrade-flutter-3-50-1.md`)
 
 ---
 
@@ -29,6 +30,9 @@ This document tracks live implementation status and completed tasks for Authenti
 - [x] **Tag-Based Organization & Brand Icons**: Free-form multi-tagging, autocomplete filtering, and bundled brand SVG icons.
 - [x] **Dual Offline Device Sync**: Wi-Fi LAN P2P transfer and camera-only Optical Air-Gap animated QR stream.
 - [x] **Database Schema v4**: Migrated legacy group structures to flexible account tags and streamlined persistence.
+- [x] **Import from other apps**: Google Authenticator export QR (`plans/20261101_101428_google-authenticator-import.md`), Aegis and 2FAS files (`plans/20261202_071213_aegis-2fas-import.md`), and QR codes read from an image (`plans/20261202_073904_import-qr-from-image.md`).
+- [x] **Release tooling**: `tool/build_release.ps1` (renamed files, `.sha256`, Gradle stop) and the build number on the About screen (`plans/20261127_200945_release-build-script.md`, `plans/20261127_200837_about-build-number.md`).
+- [x] **Audit fixes** (`plans/20261205_231529_audit-fixes-and-cleanup.md`): idle auto-lock counts time since the last touch; theme sync goes through `ThemeProvider`; accounts load once; account order saved in one transaction; unused code, font and assets removed.
 
 ---
 

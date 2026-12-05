@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/widgets/add_account/browse_tags_bottom_sheet.dart
 // Author: Sreeraj P
 // Description: Modal bottom sheet allowing users to browse and multi-select existing vault tags
 

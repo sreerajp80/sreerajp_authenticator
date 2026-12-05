@@ -1,7 +1,7 @@
 name: sreerajp_authenticator
 description: "A modern TOTP/HOTP authenticator app"
 publish_to: 'none'
-version: 2.10.8+36
+version: 2.10.9+37
 
 environment:
   sdk: ^3.14.0
@@ -80,18 +80,12 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/icons/
+    # Only the brand icons are used at run time. The app icon PNGs in
+    # assets/icons/ are for flutter_launcher_icons (dev time) only.
     - assets/icons/brands/
     - assets/config/
 
   fonts:
-    - family: Inter
-      fonts:
-        - asset: fonts/Inter-Regular.ttf
-        - asset: fonts/Inter-Medium.ttf
-          weight: 500
-        - asset: fonts/Inter-Bold.ttf
-          weight: 700
     # Script coverage for Malayalam and Sanskrit (Devanagari), SIL OFL 1.1
     - family: NotoSansMalayalam
       fonts:

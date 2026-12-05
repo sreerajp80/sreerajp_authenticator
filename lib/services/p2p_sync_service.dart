@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/p2p_sync_service.dart
 // Author: Sreeraj P
 // Description: Offline LAN peer-to-peer sync engine. Security comes from a
 //   per-session high-entropy pairing code transferred out-of-band (never on the
@@ -15,9 +14,9 @@ import 'dart:typed_data';
 import 'package:encrypt/encrypt.dart' as enc;
 import 'package:pointycastle/export.dart';
 
-import '../models/account.dart';
-import '../utils/constants.dart';
-import '../utils/network_utils.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/network_utils.dart';
 
 /// Why a Wi-Fi sync step failed. The UI turns the code into localized text
 /// (services hold no UI text).

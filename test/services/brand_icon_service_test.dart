@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/test/services/brand_icon_service_test.dart
 // Description: Unit tests for BrandIconService offline brand vector icon matching engine
 
 import 'package:flutter_test/flutter_test.dart';

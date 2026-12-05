@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/google_migration_service.dart
 // Author: Sreeraj P
 // Description: Reads the otpauth-migration:// QR codes that Google Authenticator
 // exports, and collects the QR codes of one export. All input is untrusted.
@@ -8,9 +7,9 @@ import 'dart:typed_data';
 
 import 'package:base32/base32.dart';
 
-import '../models/account.dart';
-import '../models/import_entry.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/models/import_entry.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 enum GoogleMigrationErrorCode { notMigrationLink, malformedData }
 

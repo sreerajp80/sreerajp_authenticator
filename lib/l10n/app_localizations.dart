@@ -2123,11 +2123,11 @@ abstract class AppLocalizations {
   /// **'Auto-lock timeout'**
   String get titleAutoLockTimeout;
 
-  /// Auto-lock option. Keep short.
+  /// Auto-lock option: no idle lock while the app is open; it locks only when the user leaves the app. Keep short.
   ///
   /// In en, this message translates to:
-  /// **'Immediately'**
-  String get labelLockImmediately;
+  /// **'Only when leaving'**
+  String get labelLockOnLeaveOnly;
 
   /// Auto-lock option, a number of minutes. Keep short.
   ///
@@ -4430,7 +4430,7 @@ abstract class AppLocalizations {
   /// Help: biometric and app lock: bullet point.
   ///
   /// In en, this message translates to:
-  /// **'As soon as you leave the app, switch apps, or lock the phone screen, the app locks. While it is open, it also locks after the auto-lock timeout.'**
+  /// **'As soon as you leave the app, switch apps, or lock the phone screen, the app locks. While it is open, it also locks when the screen has not been touched for the auto-lock time.'**
   String get helpLock07;
 
   /// Help: biometric and app lock: bullet point.

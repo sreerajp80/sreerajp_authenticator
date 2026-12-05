@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/widgets/qr_camera_view.dart
 // Author: Sreeraj P
 // Description: Camera preview that decodes QR codes with flutter_zxing. Decoding
 //   runs locally, in the package's isolate. Only the package's core library is
@@ -18,7 +17,7 @@ import 'package:flutter_zxing/core.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
 
 /// Decides which decoded texts reach the screen.
 @visibleForTesting

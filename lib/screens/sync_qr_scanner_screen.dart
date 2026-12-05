@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/sync_qr_scanner_screen.dart
 // Author: Sreeraj P
 // Description: Scans a P2P sync pairing QR shown on the host device and returns
 //   the parsed host IP, port, and pairing code to the sync screen. The QR is an
@@ -10,8 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/widgets/sync_error_text.dart';
 
-import '../services/p2p_sync_service.dart';
-import '../widgets/qr_camera_view.dart';
+import 'package:sreerajp_authenticator/services/p2p_sync_service.dart';
+import 'package:sreerajp_authenticator/widgets/qr_camera_view.dart';
 
 /// Result returned to the caller on a successful scan.
 typedef SyncQrResult = ({String ipAddress, int port, String code});

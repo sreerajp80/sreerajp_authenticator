@@ -36,6 +36,7 @@ void main() {
       late final AccountsProvider provider;
       await tester.runAsync(() async {
         provider = AccountsProvider();
+        await provider.loadAccounts();
         await settleAsyncWork();
         await provider.addAccount(
           makeAccount(

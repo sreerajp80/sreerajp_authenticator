@@ -29,9 +29,8 @@ void main() {
     late final AccountsProvider provider;
     await tester.runAsync(() async {
       provider = AccountsProvider();
-      await waitForCondition(
-        () => !provider.isLoading && !provider.isPreDecrypting,
-      );
+      await provider.loadAccounts();
+      await waitForCondition(() => !provider.isLoading);
     });
 
     await tester.pumpWidget(

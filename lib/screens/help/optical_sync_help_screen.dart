@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/help/optical_sync_help_screen.dart
 // Author: Sreeraj P
 // Description: User-facing guide for Optical Air-Gap sync via animated QR code series
 
@@ -6,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 class OpticalSyncHelpScreen extends StatelessWidget {
   const OpticalSyncHelpScreen({super.key});

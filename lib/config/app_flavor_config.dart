@@ -1,4 +1,4 @@
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 enum AppFlavor { dev, prod }
 
@@ -26,22 +26,6 @@ class AppFlavorConfig {
   }
 
   bool get isDev => flavor == AppFlavor.dev;
-
-  bool get isProd => flavor == AppFlavor.prod;
-
-  String get appName {
-    if (isDev) {
-      return AppConstants.appNameDev;
-    }
-    return AppConstants.appNameProd;
-  }
-
-  String get environmentName {
-    if (isDev) {
-      return AppConstants.environmentNameDev;
-    }
-    return AppConstants.environmentNameProd;
-  }
 
   String get bannerLabel {
     if (isDev) {

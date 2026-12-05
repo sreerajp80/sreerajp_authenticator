@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/test/models/account_tags_test.dart
 // Description: Unit tests for Account tags serialization and parsing
 
 import 'package:flutter_test/flutter_test.dart';

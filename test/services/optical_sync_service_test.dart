@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/test/services/optical_sync_service_test.dart
 // Author: Sreeraj P
 // Description: Unit test suite for Optical Air-Gap Sync engine (AES-256-GCM
 //   seal/open with a one-time transfer code, Fountain Code chunking, CRC32

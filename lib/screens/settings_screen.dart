@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/screens/settings_screen.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2026 August 20
 // Description: Enhanced settings screen with 3D neumorphic design, Appearance, Features, Help, and auto-lock monitoring
 
 import 'package:material_ui/material_ui.dart';
@@ -12,18 +10,18 @@ import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/providers/locale_provider.dart';
 import 'package:sreerajp_authenticator/screens/language_settings_screen.dart';
 
-import '../providers/theme_provider.dart';
-import '../providers/settings_provider.dart';
-import '../utils/theme.dart';
-import 'appearance_screen.dart';
-import 'features_screen.dart';
-import 'help/help_home_screen.dart';
-import 'backup_restore_screen.dart';
-import 'security_screen.dart';
-import 'sync_screen.dart';
-import 'about_screen.dart';
-import 'permissions_screen.dart';
-import 'tag_management_screen.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/utils/theme.dart';
+import 'package:sreerajp_authenticator/screens/appearance_screen.dart';
+import 'package:sreerajp_authenticator/screens/features_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/help_home_screen.dart';
+import 'package:sreerajp_authenticator/screens/backup_restore_screen.dart';
+import 'package:sreerajp_authenticator/screens/security_screen.dart';
+import 'package:sreerajp_authenticator/screens/sync_screen.dart';
+import 'package:sreerajp_authenticator/screens/about_screen.dart';
+import 'package:sreerajp_authenticator/screens/permissions_screen.dart';
+import 'package:sreerajp_authenticator/screens/tag_management_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});

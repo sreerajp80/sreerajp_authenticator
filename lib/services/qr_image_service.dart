@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/qr_image_service.dart
 // Author: Sreeraj P
 // Description: Reads QR codes from an image file the user picks, for users who
 //   cannot point the camera at the QR code (for example a Google Authenticator

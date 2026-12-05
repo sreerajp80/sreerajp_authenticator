@@ -73,6 +73,29 @@ void main() {
       expect(provider.accent, AppAccent.teal);
     });
 
+    test('reads the theme at once when given prefs (no flash)', () async {
+      SharedPreferences.setMockInitialValues({
+        'theme_mode': ThemeMode.dark.index,
+        'accent_color': 'teal',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final provider = ThemeProvider(prefs: prefs);
+
+      // No waiting: the values are there before the first frame.
+      expect(provider.themeMode, ThemeMode.dark);
+      expect(provider.accent, AppAccent.teal);
+    });
+
+    test('a bad saved theme index falls back to system', () async {
+      SharedPreferences.setMockInitialValues({'theme_mode': 99});
+      final prefs = await SharedPreferences.getInstance();
+
+      expect(ThemeProvider(prefs: prefs).themeMode, ThemeMode.system);
+      expect(ThemeProvider.themeModeFromIndex(-1), ThemeMode.system);
+      expect(ThemeProvider.themeModeFromIndex(null), ThemeMode.system);
+    });
+
     test('an unknown saved accent falls back to blue', () {
       expect(AppAccent.fromName('purple-ish'), AppAccent.blue);
       expect(AppAccent.fromName(null), AppAccent.blue);

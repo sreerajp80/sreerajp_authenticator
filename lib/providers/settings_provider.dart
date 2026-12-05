@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/providers/settings_provider.dart
 // Author: Sreeraj P
 // Created: 2025 September 30
-// Last Modified: 2026 May 27
 // Description: Provider for app settings, app lock state, and adaptive authentication policy
 
 import 'dart:async';
@@ -9,13 +7,14 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../services/auth_service.dart';
-import '../services/data_wipe_service.dart';
-import '../services/device_state_service.dart';
-import '../services/otp_service.dart';
-import '../utils/app_logger.dart';
-import '../utils/constants.dart';
-import '../utils/screen_protection.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/services/auth_service.dart';
+import 'package:sreerajp_authenticator/services/data_wipe_service.dart';
+import 'package:sreerajp_authenticator/services/device_state_service.dart';
+import 'package:sreerajp_authenticator/services/otp_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/screen_protection.dart';
 
 /// Which unlock instruction the lock screen shows. The screen turns it into
 /// localized text (providers hold no UI text).
@@ -35,7 +34,6 @@ class SettingsProvider extends ChangeNotifier {
       'phone_lock_quick_unlock_enabled';
   static const String _keyAutoLockTimeout = 'auto_lock_timeout';
   static const String _keySortBy = 'sort_by';
-  static const String _keyThemeMode = 'theme_mode';
   static const String _keyLastActiveTime = 'last_active_time';
   static const String _keyLastStrongAuthAtMs = 'last_strong_auth_at_ms';
   static const String _keyQuickUnlockFailureCount =
@@ -57,11 +55,9 @@ class SettingsProvider extends ChangeNotifier {
 
   bool _isAppLockEnabled = false;
   bool _isPhoneLockQuickUnlockEnabled = false;
-  int _autoLockTimeout = 60;
+  int _autoLockTimeout = AppConstants.defaultAutoLockTimeout;
   int _syncHostIdleTimeout = AppConstants.syncHostIdleTimeoutDefault;
   String _sortBy = AppConstants.defaultSortBy;
-  ThemeMode _themeMode = ThemeMode.system;
-  bool _isDarkMode = false;
   bool _isLocked = false;
   bool _hasPinSet = false;
   int _lastActiveTime = 0;
@@ -81,8 +77,6 @@ class SettingsProvider extends ChangeNotifier {
   int get autoLockTimeout => _autoLockTimeout;
   int get syncHostIdleTimeout => _syncHostIdleTimeout;
   String get sortBy => _sortBy;
-  ThemeMode get themeMode => _themeMode;
-  bool get isDarkMode => _isDarkMode;
   bool get isLocked => _isLocked;
   bool get hasPinSet => _hasPinSet;
   bool get lockdownEnabled => _lockdownEnabled;
@@ -127,7 +121,13 @@ class SettingsProvider extends ChangeNotifier {
 
   late final Future<void> initialized;
 
-  SettingsProvider() {
+  /// The clock for the idle lock. Tests pass their own.
+  final int Function() _nowMs;
+
+  static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
+
+  SettingsProvider({@visibleForTesting int Function()? nowMs})
+    : _nowMs = nowMs ?? _systemNowMs {
     initialized = _loadSettings();
   }
 
@@ -141,7 +141,11 @@ class SettingsProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
 
     _isAppLockEnabled = prefs.getBool(_keyAppLockEnabled) ?? false;
-    _autoLockTimeout = prefs.getInt(_keyAutoLockTimeout) ?? 60;
+    final savedTimeout = prefs.getInt(_keyAutoLockTimeout);
+    _autoLockTimeout =
+        AppConstants.autoLockTimeoutOptions.contains(savedTimeout)
+        ? savedTimeout!
+        : AppConstants.defaultAutoLockTimeout;
     _syncHostIdleTimeout = _clampSyncHostIdleTimeout(
       prefs.getInt(_keySyncHostIdleTimeout) ??
           AppConstants.syncHostIdleTimeoutDefault,
@@ -170,10 +174,6 @@ class SettingsProvider extends ChangeNotifier {
       _isAppLockEnabled = false;
       await prefs.setBool(_keyAppLockEnabled, false);
     }
-
-    final themeModeIndex = prefs.getInt(_keyThemeMode) ?? 0;
-    _themeMode = ThemeMode.values[themeModeIndex];
-    _updateDarkMode();
 
     _currentBootCount = await _deviceStateService.getBootCount();
 
@@ -232,14 +232,6 @@ class SettingsProvider extends ChangeNotifier {
     } else {
       await prefs.setInt(_keyLastKnownBootCount, _lastKnownBootCount!);
     }
-  }
-
-  void _updateDarkMode() {
-    final brightness =
-        WidgetsBinding.instance.platformDispatcher.platformBrightness;
-    _isDarkMode =
-        _themeMode == ThemeMode.dark ||
-        (_themeMode == ThemeMode.system && brightness == Brightness.dark);
   }
 
   Future<void> setAppLockEnabled(bool enabled) async {
@@ -326,6 +318,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> setAutoLockTimeout(int seconds) async {
+    if (!AppConstants.autoLockTimeoutOptions.contains(seconds)) return;
     _autoLockTimeout = seconds;
 
     final prefs = await SharedPreferences.getInstance();
@@ -373,22 +366,13 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    _themeMode = mode;
-    _updateDarkMode();
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_keyThemeMode, mode.index);
-
-    notifyListeners();
-  }
-
   /// The only settings that ever cross devices during a P2P sync. Everything
   /// else on this provider (app lock, App PIN, phone-lock/biometric unlock,
   /// recovery key, lockdown, boot/adaptive-auth state) is device-specific and is
-  /// deliberately excluded. See docs/security.md.
-  Map<String, dynamic> syncableSettingsSnapshot() => {
-    AppConstants.syncSettingThemeMode: _themeMode.index,
+  /// deliberately excluded. See docs/security.md. The theme lives in
+  /// [ThemeProvider], so the caller passes it in.
+  Map<String, dynamic> syncableSettingsSnapshot(ThemeProvider theme) => {
+    AppConstants.syncSettingThemeMode: theme.themeMode.index,
     AppConstants.syncSettingAutoLockTimeout: _autoLockTimeout,
     AppConstants.syncSettingSyncHostIdleTimeout: _syncHostIdleTimeout,
   };
@@ -402,6 +386,7 @@ class SettingsProvider extends ChangeNotifier {
   Future<int> applySyncedSettings(
     Map<String, dynamic> settings, {
     required bool overwrite,
+    required ThemeProvider theme,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     var applied = 0;
@@ -413,14 +398,14 @@ class SettingsProvider extends ChangeNotifier {
     if (themeValue is int &&
         themeValue >= 0 &&
         themeValue < ThemeMode.values.length &&
-        await shouldApply(_keyThemeMode)) {
-      await setThemeMode(ThemeMode.values[themeValue]);
+        await shouldApply(ThemeProvider.themeModeKey)) {
+      await theme.setThemeMode(ThemeMode.values[themeValue]);
       applied++;
     }
 
     final autoLockValue = settings[AppConstants.syncSettingAutoLockTimeout];
     if (autoLockValue is int &&
-        autoLockValue >= 0 &&
+        AppConstants.autoLockTimeoutOptions.contains(autoLockValue) &&
         await shouldApply(_keyAutoLockTimeout)) {
       await setAutoLockTimeout(autoLockValue);
       applied++;
@@ -566,7 +551,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> _updateLastActiveTime() async {
-    _lastActiveTime = DateTime.now().millisecondsSinceEpoch;
+    _lastActiveTime = _nowMs();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_keyLastActiveTime, _lastActiveTime);
   }
@@ -596,55 +581,34 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _checkAutoLock() async {
-    if (_isBackupInProgress) return;
-    if (_isSyncInProgress) return;
-    if (!_isAppLockEnabled) return;
-    if (!hasAnyUnlockMethod) return;
-
-    final currentTime = DateTime.now().millisecondsSinceEpoch;
-    final timeDiff = (currentTime - _lastActiveTime) ~/ 1000;
-
-    if (_autoLockTimeout == 0 || timeDiff >= _autoLockTimeout) {
-      _isLocked = true;
-      OTPService.clearCache();
-      notifyListeners();
-    }
-  }
-
+  /// Idle lock while the app is open: it locks after [_autoLockTimeout]
+  /// seconds without a touch. 0 means no idle lock (the app still locks as
+  /// soon as the user leaves it, see [onAppPaused]).
+  ///
+  /// Touches only move [_lastActiveTime]. The timer is not moved on each
+  /// touch: when it fires, it checks the time since the last touch and, if
+  /// that time is not up yet, waits again for the rest.
   void _startAutoLockTimer() {
     _stopAutoLockTimer();
 
-    if (!_isAppLockEnabled) {
-      return;
-    }
+    if (!_isAppLockEnabled || !hasAnyUnlockMethod || _isLocked) return;
+    if (_autoLockTimeout == 0) return;
+    // A backup or sync restarts the timer when it ends.
+    if (_isBackupInProgress || _isSyncInProgress) return;
 
-    if (!hasAnyUnlockMethod) {
-      return;
-    }
+    final idleMs = _nowMs() - _lastActiveTime;
+    final remainingMs = _autoLockTimeout * 1000 - idleMs;
 
-    if (_autoLockTimeout == 0) {
-      return;
-    }
-
-    final elapsed =
-        (DateTime.now().millisecondsSinceEpoch - _lastActiveTime) ~/ 1000;
-    final remaining = _autoLockTimeout - elapsed;
-
-    if (remaining <= 0) {
+    if (remainingMs <= 0) {
       _isLocked = true;
       OTPService.clearCache();
       notifyListeners();
       return;
     }
 
-    _autoLockTimer = Timer(Duration(seconds: remaining), () {
-      if (_isBackupInProgress) return;
-      if (_isSyncInProgress) return;
-      _isLocked = true;
-      OTPService.clearCache();
+    _autoLockTimer = Timer(Duration(milliseconds: remainingMs), () {
       _autoLockTimer = null;
-      notifyListeners();
+      _startAutoLockTimer();
     });
   }
 
@@ -653,15 +617,15 @@ class SettingsProvider extends ChangeNotifier {
     _autoLockTimer = null;
   }
 
-  Future<void> resetActivityTimer() async {
+  /// Notes a touch (called by the app root on every pointer down). Memory
+  /// only, so it is cheap; the time is saved to disk when the app is paused.
+  void recordActivity() {
     if (_isAppLockEnabled && !_isLocked) {
-      await _updateLastActiveTime();
+      _lastActiveTime = _nowMs();
     }
   }
 
-  void checkAndLockApp() {
-    if (_isAppLockEnabled && hasAnyUnlockMethod) {
-      _checkAutoLock();
-    }
-  }
+  /// Runs the idle-lock check now, as the timer would when it fires.
+  @visibleForTesting
+  void checkIdleLock() => _startAutoLockTimer();
 }

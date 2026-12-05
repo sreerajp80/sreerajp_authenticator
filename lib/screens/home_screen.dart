@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/home_screen.dart
 // Author: Sreeraj P
 // Description: Home screen with 2-tab navigation (Accounts and Tag Cloud) with search, filter, and sort functionalities.
 
@@ -10,22 +9,22 @@ import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
-import '../providers/account_provider.dart';
-import '../providers/settings_provider.dart';
-import '../models/account.dart';
-import '../services/auth_service.dart';
-import '../services/export_import_service.dart';
-import '../widgets/account_tile.dart';
-import '../widgets/pin_verification_dialog.dart';
-import 'add_account_screen.dart';
-import 'qr_scanner_screen.dart';
-import 'settings_screen.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/services/auth_service.dart';
+import 'package:sreerajp_authenticator/services/export_import_service.dart';
+import 'package:sreerajp_authenticator/widgets/account_tile.dart';
+import 'package:sreerajp_authenticator/widgets/pin_verification_dialog.dart';
+import 'package:sreerajp_authenticator/screens/add_account_screen.dart';
+import 'package:sreerajp_authenticator/screens/qr_scanner_screen.dart';
+import 'package:sreerajp_authenticator/screens/settings_screen.dart';
 
-import '../config/app_flavor_config.dart';
-import '../widgets/home/home_empty_state.dart';
-import '../widgets/home/home_fab_button.dart';
-import '../widgets/home/home_search_bar.dart';
-import '../widgets/home/home_tag_cloud_view.dart';
+import 'package:sreerajp_authenticator/config/app_flavor_config.dart';
+import 'package:sreerajp_authenticator/widgets/home/home_empty_state.dart';
+import 'package:sreerajp_authenticator/widgets/home/home_fab_button.dart';
+import 'package:sreerajp_authenticator/widgets/home/home_search_bar.dart';
+import 'package:sreerajp_authenticator/widgets/home/home_tag_cloud_view.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -34,8 +33,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with WidgetsBindingObserver, TickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   String _searchQuery = '';
   late AnimationController _fabAnimationController;
   late Animation<double> _fabAnimation;
@@ -47,7 +45,6 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
 
     // Initialize tab controller
     _tabController = TabController(length: 2, vsync: this);
@@ -63,41 +60,21 @@ class _HomeScreenState extends State<HomeScreen>
     );
     _fabAnimationController.forward();
 
-    // Load accounts only if not locked
+    // The home screen is shown only when the app is unlocked (at start-up, or
+    // after the lock screen), so this is the one place that loads accounts.
+    // Pause, resume and touches are handled once, at the app root.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final settingsProvider = context.read<SettingsProvider>();
-
-      // Don't load accounts if locked
-      if (!settingsProvider.isLocked) {
+      if (!context.read<SettingsProvider>().isLocked) {
         context.read<AccountsProvider>().loadAccounts();
-        context.read<SettingsProvider>().resetActivityTimer();
       }
     });
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    final settingsProvider = context.read<SettingsProvider>();
-
-    if (state == AppLifecycleState.resumed) {
-      settingsProvider.onAppResumed();
-    } else if (state == AppLifecycleState.paused) {
-      settingsProvider.onAppPaused();
-    }
-  }
-
-  @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _fabAnimationController.dispose();
     _tabController.dispose();
     super.dispose();
-  }
-
-  // Reset activity timer on user interactions
-  void _onUserInteraction() {
-    context.read<SettingsProvider>().resetActivityTimer();
   }
 
   void _enterSelectionMode(Account account) {
@@ -219,478 +196,456 @@ class _HomeScreenState extends State<HomeScreen>
           _exitSelectionMode();
         }
       },
-      child: GestureDetector(
-        // Only notes activity for auto-lock; not a control.
-        excludeFromSemantics: true,
-        onTap: _onUserInteraction,
-        behavior: HitTestBehavior.translucent,
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          extendBodyBehindAppBar: true,
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(
-              kToolbarHeight + 46.0 + MediaQuery.paddingOf(context).top,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBodyBehindAppBar: true,
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(
+            kToolbarHeight + 46.0 + MediaQuery.paddingOf(context).top,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: _isSelectionMode
+                  ? Color.alphaBlend(
+                      scheme.primary.withValues(alpha: 0.1),
+                      scheme.surface,
+                    )
+                  : scheme.surface,
+              border: Border(bottom: BorderSide(color: theme.dividerColor)),
             ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: _isSelectionMode
-                    ? Color.alphaBlend(
-                        scheme.primary.withValues(alpha: 0.1),
-                        scheme.surface,
-                      )
-                    : scheme.surface,
-                border: Border(bottom: BorderSide(color: theme.dividerColor)),
+            child: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: false,
+              // The header is light in the light theme, so status icons flip.
+              systemOverlayStyle: isDark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              leading: _isSelectionMode
+                  ? IconButton(
+                      icon: Icon(Icons.close, color: scheme.onSurface),
+                      tooltip: l10n.tooltipCancelSelection,
+                      onPressed: _exitSelectionMode,
+                    )
+                  : null,
+              title: Text(
+                _isSelectionMode
+                    ? l10n.labelSelectedCount(_selectedAccountIds.length)
+                    : appName,
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              child: AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                centerTitle: false,
-                // The header is light in the light theme, so status icons flip.
-                systemOverlayStyle: isDark
-                    ? SystemUiOverlayStyle.light
-                    : SystemUiOverlayStyle.dark,
-                leading: _isSelectionMode
-                    ? IconButton(
-                        icon: Icon(Icons.close, color: scheme.onSurface),
-                        tooltip: l10n.tooltipCancelSelection,
-                        onPressed: _exitSelectionMode,
-                      )
-                    : null,
-                title: Text(
-                  _isSelectionMode
-                      ? l10n.labelSelectedCount(_selectedAccountIds.length)
-                      : appName,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+              iconTheme: IconThemeData(
+                color: scheme.onSurfaceVariant,
+                size: 24,
+              ),
+              bottom: TabBar(
+                controller: _tabController,
+                indicatorColor: scheme.primary,
+                indicatorWeight: 2,
+                dividerColor: Colors.transparent,
+                labelColor: scheme.primary,
+                unselectedLabelColor: scheme.onSurfaceVariant,
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+                tabs: [
+                  Tab(
+                    icon: const Icon(Icons.shield_outlined, size: 20),
+                    text: l10n.tabAccounts,
                   ),
-                ),
-                iconTheme: IconThemeData(
-                  color: scheme.onSurfaceVariant,
-                  size: 24,
-                ),
-                bottom: TabBar(
-                  controller: _tabController,
-                  indicatorColor: scheme.primary,
-                  indicatorWeight: 2,
-                  dividerColor: Colors.transparent,
-                  labelColor: scheme.primary,
-                  unselectedLabelColor: scheme.onSurfaceVariant,
-                  labelStyle: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                  Tab(
+                    icon: const Icon(Icons.style_outlined, size: 20),
+                    text: l10n.tabTags,
                   ),
-                  tabs: [
-                    Tab(
-                      icon: const Icon(Icons.shield_outlined, size: 20),
-                      text: l10n.tabAccounts,
+                ],
+              ),
+              actions: [
+                if (_isSelectionMode)
+                  Consumer<AccountsProvider>(
+                    builder: (context, provider, _) {
+                      final visibleAccounts = _getFilteredAndSortedAccounts(
+                        provider.accounts,
+                        sortBy,
+                        provider.selectedTags,
+                      );
+                      final allSelected =
+                          visibleAccounts.isNotEmpty &&
+                          visibleAccounts.every(
+                            (a) =>
+                                a.id != null &&
+                                _selectedAccountIds.contains(a.id),
+                          );
+                      return IconButton(
+                        icon: Icon(
+                          allSelected ? Icons.deselect : Icons.select_all,
+                          color: scheme.onSurface,
+                        ),
+                        tooltip: allSelected
+                            ? l10n.tooltipDeselectAll
+                            : l10n.tooltipSelectAll,
+                        onPressed: () => _selectAllAccounts(visibleAccounts),
+                      );
+                    },
+                  )
+                else ...[
+                  PopupMenuButton<String>(
+                    icon: Icon(
+                      Icons.sort,
+                      size: 22,
+                      color: scheme.onSurfaceVariant,
                     ),
-                    Tab(
-                      icon: const Icon(Icons.style_outlined, size: 20),
-                      text: l10n.tabTags,
+                    tooltip: l10n.tooltipSort,
+                    onSelected: (value) {
+                      context.read<SettingsProvider>().setSortBy(value);
+                      if (value == 'manual') {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.descReorderHint),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      _buildPopupMenuItem(
+                        value: 'manual',
+                        icon: Icons.drag_handle,
+                        label: l10n.labelSortManual,
+                        isSelected: sortBy == 'manual',
+                      ),
+                      _buildPopupMenuItem(
+                        value: 'issuer',
+                        icon: Icons.business,
+                        label: l10n.labelSortIssuer,
+                        isSelected: sortBy == 'issuer',
+                      ),
+                      _buildPopupMenuItem(
+                        value: 'account',
+                        icon: Icons.sort_by_alpha,
+                        label: l10n.labelSortAccount,
+                        isSelected: sortBy == 'account',
+                      ),
+                      _buildPopupMenuItem(
+                        value: 'date',
+                        icon: Icons.calendar_today,
+                        label: l10n.labelSortDate,
+                        isSelected: sortBy == 'date',
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.settings_outlined, size: 22),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SettingsScreen(),
+                        ),
+                      );
+                    },
+                    tooltip: l10n.tooltipSettings,
+                  ),
+                ],
+                const SizedBox(width: 8),
+              ],
+            ),
+          ),
+        ),
+        body: Container(
+          color: theme.scaffoldBackgroundColor,
+          child: SafeArea(
+            top: true,
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                // TAB 1: ACCOUNTS LIST
+                Column(
+                  children: [
+                    // Search Bar
+                    HomeSearchBar(
+                      searchQuery: _searchQuery,
+                      onChanged: (value) {
+                        // On-screen keyboard taps are not touches in
+                        // the app, so typing counts as activity here.
+                        context.read<SettingsProvider>().recordActivity();
+                        setState(() => _searchQuery = value);
+                      },
+                      onClear: () {
+                        setState(() => _searchQuery = '');
+                      },
                     ),
-                  ],
-                ),
-                actions: [
-                  if (_isSelectionMode)
+
+                    // Active Tag Filter Banner
                     Consumer<AccountsProvider>(
                       builder: (context, provider, _) {
-                        final visibleAccounts = _getFilteredAndSortedAccounts(
-                          provider.accounts,
-                          sortBy,
-                          provider.selectedTags,
-                        );
-                        final allSelected =
-                            visibleAccounts.isNotEmpty &&
-                            visibleAccounts.every(
-                              (a) =>
-                                  a.id != null &&
-                                  _selectedAccountIds.contains(a.id),
-                            );
-                        return IconButton(
-                          icon: Icon(
-                            allSelected ? Icons.deselect : Icons.select_all,
-                            color: scheme.onSurface,
-                          ),
-                          tooltip: allSelected
-                              ? l10n.tooltipDeselectAll
-                              : l10n.tooltipSelectAll,
-                          onPressed: () => _selectAllAccounts(visibleAccounts),
-                        );
-                      },
-                    )
-                  else ...[
-                    PopupMenuButton<String>(
-                      icon: Icon(
-                        Icons.sort,
-                        size: 22,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      tooltip: l10n.tooltipSort,
-                      onSelected: (value) {
-                        _onUserInteraction();
-                        context.read<SettingsProvider>().setSortBy(value);
-                        if (value == 'manual') {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.descReorderHint),
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
+                        if (provider.selectedTags.isEmpty) {
+                          return const SizedBox.shrink();
                         }
-                      },
-                      itemBuilder: (context) => [
-                        _buildPopupMenuItem(
-                          value: 'manual',
-                          icon: Icons.drag_handle,
-                          label: l10n.labelSortManual,
-                          isSelected: sortBy == 'manual',
-                        ),
-                        _buildPopupMenuItem(
-                          value: 'issuer',
-                          icon: Icons.business,
-                          label: l10n.labelSortIssuer,
-                          isSelected: sortBy == 'issuer',
-                        ),
-                        _buildPopupMenuItem(
-                          value: 'account',
-                          icon: Icons.sort_by_alpha,
-                          label: l10n.labelSortAccount,
-                          isSelected: sortBy == 'account',
-                        ),
-                        _buildPopupMenuItem(
-                          value: 'date',
-                          icon: Icons.calendar_today,
-                          label: l10n.labelSortDate,
-                          isSelected: sortBy == 'date',
-                        ),
-                      ],
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.settings_outlined, size: 22),
-                      onPressed: () {
-                        _onUserInteraction();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SettingsScreen(),
+                        final tagsText = provider.selectedTags
+                            .map((t) => t.startsWith('#') ? t : '#$t')
+                            .join(', ');
+                        return Container(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
                           ),
-                        );
-                      },
-                      tooltip: l10n.tooltipSettings,
-                    ),
-                  ],
-                  const SizedBox(width: 8),
-                ],
-              ),
-            ),
-          ),
-          body: Container(
-            color: theme.scaffoldBackgroundColor,
-            child: SafeArea(
-              top: true,
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  // TAB 1: ACCOUNTS LIST
-                  Column(
-                    children: [
-                      // Search Bar
-                      HomeSearchBar(
-                        searchQuery: _searchQuery,
-                        onChanged: (value) {
-                          _onUserInteraction();
-                          setState(() => _searchQuery = value);
-                        },
-                        onClear: () {
-                          _onUserInteraction();
-                          setState(() => _searchQuery = '');
-                        },
-                      ),
-
-                      // Active Tag Filter Banner
-                      Consumer<AccountsProvider>(
-                        builder: (context, provider, _) {
-                          if (provider.selectedTags.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          final tagsText = provider.selectedTags
-                              .map((t) => t.startsWith('#') ? t : '#$t')
-                              .join(', ');
-                          return Container(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 4,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: scheme.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: scheme.primary.withValues(alpha: 0.3),
                             ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.primary.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: scheme.primary.withValues(alpha: 0.3),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.filter_alt,
+                                size: 18,
+                                color: scheme.primary,
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.filter_alt,
-                                  size: 18,
-                                  color: scheme.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    l10n.descFilteredBy(tagsText),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: scheme.onSurface,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  l10n.descFilteredBy(tagsText),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: scheme.onSurface,
                                   ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(width: 6),
-                                InkWell(
-                                  onTap: () {
-                                    _onUserInteraction();
-                                    provider.clearSelectedTags();
-                                  },
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.close,
-                                          size: 14,
+                              ),
+                              const SizedBox(width: 6),
+                              InkWell(
+                                onTap: () {
+                                  provider.clearSelectedTags();
+                                },
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.close,
+                                        size: 14,
+                                        color: Colors.redAccent,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        l10n.actionClearFilter,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
                                           color: Colors.redAccent,
                                         ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          l10n.actionClearFilter,
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.redAccent,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
-                          ).animate().fadeIn(duration: 200.ms);
+                              ),
+                            ],
+                          ),
+                        ).animate().fadeIn(duration: 200.ms);
+                      },
+                    ),
+
+                    // Info Banner for Manual Sort
+                    if (sortBy == 'manual' && !_isSelectionMode)
+                      Consumer<AccountsProvider>(
+                        builder: (context, provider, _) {
+                          if (provider.accounts.isNotEmpty) {
+                            return Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: scheme.primary.withValues(alpha: 0.07),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: scheme.primary.withValues(alpha: 0.2),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline,
+                                    size: 18,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.descHomeHint,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: scheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ).animate().fadeIn(duration: 200.ms);
+                          }
+                          return const SizedBox.shrink();
                         },
                       ),
 
-                      // Info Banner for Manual Sort
-                      if (sortBy == 'manual' && !_isSelectionMode)
-                        Consumer<AccountsProvider>(
-                          builder: (context, provider, _) {
-                            if (provider.accounts.isNotEmpty) {
-                              return Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 4,
-                                ),
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: scheme.primary.withValues(alpha: 0.07),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: scheme.primary.withValues(
-                                      alpha: 0.2,
-                                    ),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.info_outline,
-                                      size: 18,
-                                      color: scheme.primary,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        l10n.descHomeHint,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: scheme.onSurfaceVariant,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ).animate().fadeIn(duration: 200.ms);
-                            }
-                            return const SizedBox.shrink();
-                          },
-                        ),
+                    // Account List
+                    Expanded(
+                      child: Consumer<AccountsProvider>(
+                        builder: (context, provider, _) {
+                          final accounts = _getFilteredAndSortedAccounts(
+                            provider.accounts,
+                            sortBy,
+                            provider.selectedTags,
+                          );
 
-                      // Account List
-                      Expanded(
-                        child: Consumer<AccountsProvider>(
-                          builder: (context, provider, _) {
-                            final accounts = _getFilteredAndSortedAccounts(
-                              provider.accounts,
-                              sortBy,
-                              provider.selectedTags,
+                          if (provider.loadFailed) {
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  l10n.errorAccountsLoadFailed,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
                             );
+                          }
 
-                            if (provider.loadFailed) {
-                              return Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Text(
-                                    l10n.errorAccountsLoadFailed,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              );
-                            }
+                          if (accounts.isEmpty) {
+                            return HomeEmptyState(searchQuery: _searchQuery);
+                          }
 
-                            if (accounts.isEmpty) {
-                              return HomeEmptyState(searchQuery: _searchQuery);
-                            }
-
-                            if (sortBy == 'manual' && !_isSelectionMode) {
-                              return ReorderableListView.builder(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  8,
-                                  16,
-                                  80,
-                                ),
-                                itemCount: accounts.length,
-                                onReorderItem: (oldIndex, newIndex) {
-                                  _onUserInteraction();
-                                  provider.reorderAccounts(oldIndex, newIndex);
-                                },
-                                proxyDecorator: (child, index, animation) {
-                                  return AnimatedBuilder(
-                                    animation: animation,
-                                    builder: (context, child) {
-                                      final double animValue = Curves.easeInOut
-                                          .transform(animation.value);
-                                      final double elevation =
-                                          (1 - animValue) * 6;
-                                      return Material(
-                                        elevation: elevation,
-                                        borderRadius: BorderRadius.circular(14),
-                                        child: child,
-                                      );
-                                    },
-                                    child: child,
-                                  );
-                                },
-                                itemBuilder: (context, index) {
-                                  final account = accounts[index];
-                                  return _buildAccountItem(account, index);
-                                },
-                              );
-                            } else {
-                              return ListView.builder(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  8,
-                                  16,
-                                  80,
-                                ),
-                                itemCount: accounts.length,
-                                itemBuilder: (context, index) {
-                                  final account = accounts[index];
-                                  return _buildAccountItem(account, index);
-                                },
-                              );
-                            }
-                          },
-                        ),
+                          if (sortBy == 'manual' && !_isSelectionMode) {
+                            return ReorderableListView.builder(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+                              itemCount: accounts.length,
+                              onReorderItem: (oldIndex, newIndex) {
+                                provider.reorderAccounts(oldIndex, newIndex);
+                              },
+                              proxyDecorator: (child, index, animation) {
+                                return AnimatedBuilder(
+                                  animation: animation,
+                                  builder: (context, child) {
+                                    final double animValue = Curves.easeInOut
+                                        .transform(animation.value);
+                                    final double elevation =
+                                        (1 - animValue) * 6;
+                                    return Material(
+                                      elevation: elevation,
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: child,
+                                    );
+                                  },
+                                  child: child,
+                                );
+                              },
+                              itemBuilder: (context, index) {
+                                final account = accounts[index];
+                                return _buildAccountItem(account, index);
+                              },
+                            );
+                          } else {
+                            return ListView.builder(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+                              itemCount: accounts.length,
+                              itemBuilder: (context, index) {
+                                final account = accounts[index];
+                                return _buildAccountItem(account, index);
+                              },
+                            );
+                          }
+                        },
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
 
-                  // TAB 2: TAG CLOUD VIEW
-                  HomeTagCloudView(
-                    onTagSelected: () {
-                      _onUserInteraction();
-                      _tabController.animateTo(0); // Switch to Accounts tab
-                    },
-                  ),
-                ],
-              ),
+                // TAB 2: TAG CLOUD VIEW
+                HomeTagCloudView(
+                  onTagSelected: () {
+                    _tabController.animateTo(0); // Switch to Accounts tab
+                  },
+                ),
+              ],
             ),
           ),
-          bottomNavigationBar: _isSelectionMode
-              ? Container(
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, -2),
+        ),
+        bottomNavigationBar: _isSelectionMode
+            ? Container(
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: SafeArea(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildBatchActionButton(
+                        icon: Icons.style_outlined,
+                        label: l10n.actionReassignTags,
+                        onPressed: _selectedAccountIds.isEmpty
+                            ? null
+                            : _showBatchTagDialog,
+                      ),
+                      _buildBatchActionButton(
+                        icon: Icons.upload_file_outlined,
+                        label: l10n.actionExportSelected,
+                        onPressed: _selectedAccountIds.isEmpty
+                            ? null
+                            : _showBatchExportDialog,
+                      ),
+                      _buildBatchActionButton(
+                        icon: Icons.delete_outline,
+                        label: l10n.actionDeleteSelected,
+                        color: Colors.redAccent,
+                        onPressed: _selectedAccountIds.isEmpty
+                            ? null
+                            : _showBatchDeleteDialog,
                       ),
                     ],
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: SafeArea(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildBatchActionButton(
-                          icon: Icons.style_outlined,
-                          label: l10n.actionReassignTags,
-                          onPressed: _selectedAccountIds.isEmpty
-                              ? null
-                              : _showBatchTagDialog,
-                        ),
-                        _buildBatchActionButton(
-                          icon: Icons.upload_file_outlined,
-                          label: l10n.actionExportSelected,
-                          onPressed: _selectedAccountIds.isEmpty
-                              ? null
-                              : _showBatchExportDialog,
-                        ),
-                        _buildBatchActionButton(
-                          icon: Icons.delete_outline,
-                          label: l10n.actionDeleteSelected,
-                          color: Colors.redAccent,
-                          onPressed: _selectedAccountIds.isEmpty
-                              ? null
-                              : _showBatchDeleteDialog,
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : null,
-          floatingActionButton: _isSelectionMode
-              ? null
-              : HomeFabButton(
-                  onQrScan: _navigateToQrScanner,
-                  onManualEntry: () => _navigateToAddAccount(),
-                  fabAnimation: _fabAnimation,
                 ),
-        ),
+              )
+            : null,
+        floatingActionButton: _isSelectionMode
+            ? null
+            : HomeFabButton(
+                onQrScan: _navigateToQrScanner,
+                onManualEntry: () => _navigateToAddAccount(),
+                fabAnimation: _fabAnimation,
+              ),
       ),
     );
   }
@@ -729,13 +684,11 @@ class _HomeScreenState extends State<HomeScreen>
       isSelectionMode: _isSelectionMode,
       isSelected: isSelected,
       onTap: () {
-        _onUserInteraction();
         if (_isSelectionMode) {
           _toggleAccountSelection(account);
         }
       },
       onLongPress: () {
-        _onUserInteraction();
         if (!_isSelectionMode) {
           _enterSelectionMode(account);
         } else {
@@ -757,7 +710,6 @@ class _HomeScreenState extends State<HomeScreen>
                 children: [
                   CustomSlidableAction(
                     onPressed: (context) {
-                      _onUserInteraction();
                       _navigateToAddAccount(accountToEdit: account);
                     },
                     backgroundColor: Theme.of(context).colorScheme.primary,
@@ -783,7 +735,6 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   CustomSlidableAction(
                     onPressed: (context) {
-                      _onUserInteraction();
                       _showDeleteDialog(account);
                     },
                     backgroundColor: Colors.red.shade600,
@@ -815,7 +766,6 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _navigateToQrScanner() {
-    _onUserInteraction();
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const QrScannerScreen()),
@@ -823,7 +773,6 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _navigateToAddAccount({Account? accountToEdit}) {
-    _onUserInteraction();
     Navigator.push(
       context,
       MaterialPageRoute(

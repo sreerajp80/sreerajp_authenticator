@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/screens/lock_screen.dart
 // Author: Sreeraj P
 // Created: 2025 October 01
-// Last Modified: 2026 May 27
 // Description: Lock screen for app security with optional App PIN and/or Phone Screen Lock
 
 import 'dart:async';
@@ -10,14 +8,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/account_provider.dart';
-import '../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../services/auth_service.dart';
-import '../services/clipboard_service.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/services/auth_service.dart';
+import 'package:sreerajp_authenticator/services/clipboard_service.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});

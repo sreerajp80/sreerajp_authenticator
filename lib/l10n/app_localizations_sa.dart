@@ -1149,7 +1149,7 @@ class AppLocalizationsSa extends AppLocalizations {
   String get titleAutoLockTimeout => 'स्वतालनकालः';
 
   @override
-  String get labelLockImmediately => 'तत्क्षणम्';
+  String get labelLockOnLeaveOnly => 'अनुप्रयोगत्यागे एव';
 
   @override
   String labelMinutesCount(int minutes) {
@@ -2482,7 +2482,7 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get helpLock07 =>
-      'अनुप्रयोगत्यागे, अन्यानुप्रयोगगमने, दूरभाषपटलतालने वा अनुप्रयोगः तत्क्षणं ताल्यते। उद्घाटितावस्थायां स्वतालनकालानन्तरम् अपि ताल्यते।';
+      'अनुप्रयोगत्यागे, अन्यानुप्रयोगगमने, दूरभाषपटलतालने वा अनुप्रयोगः तत्क्षणं ताल्यते। उद्घाटितावस्थायां स्वतालनकालपर्यन्तं पटलस्पर्शाभावे अपि ताल्यते।';
 
   @override
   String get helpLock08 =>

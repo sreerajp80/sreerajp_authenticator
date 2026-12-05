@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/brand_icon_service.dart
 // Author: Sreeraj P
 // Description: Offline brand icon matching engine mapping issuer names and account names to vector SVG assets.
 

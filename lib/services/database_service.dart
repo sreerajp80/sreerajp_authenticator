@@ -1,15 +1,13 @@
-// File Path: sreerajp_authenticator/lib/services/database_service.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2026 October 31
 // Description: Database service.
 
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
-import '../models/account.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 class DatabaseService {
   static Database? _database;
@@ -119,6 +117,24 @@ class DatabaseService {
       "WHERE id = ? AND COALESCE(counter, 0) = ? AND LOWER(type) = 'hotp'",
       [next, id, expected],
     );
+  }
+
+  /// Saves a new manual order: the account with id `ids[i]` gets
+  /// `sortOrder = i`. All rows change in one transaction, or none do.
+  Future<void> updateSortOrders(List<int> ids) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var i = 0; i < ids.length; i++) {
+        batch.update(
+          'accounts',
+          {'sortOrder': i},
+          where: 'id = ?',
+          whereArgs: [ids[i]],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
   }
 
   Future<int> deleteAccount(int id) async {

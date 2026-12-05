@@ -36,9 +36,8 @@ void main() {
       late final AccountsProvider provider;
       await tester.runAsync(() async {
         provider = AccountsProvider();
-        await waitForCondition(
-          () => !provider.isLoading && !provider.isPreDecrypting,
-        );
+        await provider.loadAccounts();
+        await waitForCondition(() => !provider.isLoading);
       });
 
       await tester.pumpWidget(buildTestableWidget(provider));
@@ -59,11 +58,10 @@ void main() {
         );
 
         provider = AccountsProvider();
+
+        await provider.loadAccounts();
         await waitForCondition(
-          () =>
-              !provider.isLoading &&
-              !provider.isPreDecrypting &&
-              provider.accounts.isNotEmpty,
+          () => !provider.isLoading && provider.accounts.isNotEmpty,
         );
       });
 

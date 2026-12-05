@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/clipboard_service.dart
 // Author: Sreeraj P
 // Description: Copies secrets to the clipboard, marks them as sensitive on
 // Android and clears them after a time limit.
@@ -6,8 +5,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../utils/app_logger.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 class ClipboardService {
   ClipboardService._();

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../config/app_flavor_config.dart';
+import 'package:sreerajp_authenticator/config/app_flavor_config.dart';
 
 class AppLogger {
   static bool get _shouldLog => AppFlavorConfig.instance.enableVerboseLogging;

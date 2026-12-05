@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/utils/constants.dart
 // Description: Centralized constants extracted from across the codebase
 
 class AppConstants {
@@ -52,6 +51,11 @@ class AppConstants {
   ];
 
   // ─── PIN / Auth ────────────────────────────────────────────────────────────
+
+  /// Idle auto-lock choices in seconds. 0 = no idle lock: the app locks only
+  /// when the user leaves it. Synced values outside this list are ignored.
+  static const List<int> autoLockTimeoutOptions = <int>[0, 30, 60, 300, 600];
+  static const int defaultAutoLockTimeout = 60;
 
   static const int maxPinAttempts = 5;
   static const int maxQuickUnlockAttempts = 3;
@@ -187,10 +191,6 @@ class AppConstants {
 
   // ─── App / Branding (flavor-dependent) ─────────────────────────────────────
 
-  static const String appNameProd = 'Authenticator SP';
-  static const String appNameDev = 'Authenticator SP Dev';
-  static const String environmentNameProd = 'Production';
-  static const String environmentNameDev = 'Development';
   static const String bannerLabelProd = 'PROD';
   static const String bannerLabelDev = 'DEV';
 }

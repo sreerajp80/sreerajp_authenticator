@@ -40,9 +40,8 @@ void main() {
         );
       }
       provider = AccountsProvider();
-      await waitForCondition(
-        () => !provider.isLoading && !provider.isPreDecrypting,
-      );
+      await provider.loadAccounts();
+      await waitForCondition(() => !provider.isLoading);
     });
     await tester.pumpWidget(
       ChangeNotifierProvider<AccountsProvider>.value(

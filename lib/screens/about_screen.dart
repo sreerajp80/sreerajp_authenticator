@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/about_screen.dart
 // Author: Sreeraj P
 // Description: About screen displaying app information dynamically from AppConfig with auto-lock monitoring
 
@@ -9,11 +8,11 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/widgets/made_with_love.dart';
 
-import '../config/app_config.dart';
-import '../config/app_flavor_config.dart';
-import '../providers/settings_provider.dart';
-import '../services/config_service.dart';
-import '../utils/build_date.g.dart';
+import 'package:sreerajp_authenticator/config/app_config.dart';
+import 'package:sreerajp_authenticator/config/app_flavor_config.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/services/config_service.dart';
+import 'package:sreerajp_authenticator/utils/build_date.g.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});

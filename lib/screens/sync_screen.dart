@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/sync_screen.dart
 // Author: Sreeraj P
 // Description: P2P LAN sync UI. The sender hosts (Server Details + Sync tabs, see
 //   SendToDeviceView); the receiver joins by scanning the QR or typing the host
@@ -9,13 +8,14 @@ import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/widgets/sync_error_text.dart';
 
-import '../providers/account_provider.dart';
-import '../providers/settings_provider.dart';
-import '../providers/sync_provider.dart';
-import '../services/p2p_sync_service.dart';
-import 'optical_sync_screen.dart';
-import 'send_to_device_screen.dart';
-import 'sync_qr_scanner_screen.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/sync_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/services/p2p_sync_service.dart';
+import 'package:sreerajp_authenticator/screens/optical_sync_screen.dart';
+import 'package:sreerajp_authenticator/screens/send_to_device_screen.dart';
+import 'package:sreerajp_authenticator/screens/sync_qr_scanner_screen.dart';
 
 class SyncScreen extends StatefulWidget {
   const SyncScreen({super.key});
@@ -95,6 +95,7 @@ class _SyncScreenState extends State<SyncScreen> {
 
     final accountsProvider = context.read<AccountsProvider>();
     final settingsProvider = context.read<SettingsProvider>();
+    final themeProvider = context.read<ThemeProvider>();
 
     await context.read<SyncProvider>().joinSync(
       hostIp: hostIp,
@@ -102,7 +103,11 @@ class _SyncScreenState extends State<SyncScreen> {
       code: code,
       importData: (data) => accountsProvider.importData(data),
       applySettings: (settings, {required overwrite}) =>
-          settingsProvider.applySyncedSettings(settings, overwrite: overwrite),
+          settingsProvider.applySyncedSettings(
+            settings,
+            overwrite: overwrite,
+            theme: themeProvider,
+          ),
     );
   }
 

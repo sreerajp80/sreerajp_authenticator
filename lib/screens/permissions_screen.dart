@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/permissions_screen.dart
 // Author: Sreeraj P
 // Created: 2026 March 20
 // Description: Permissions screen showing all app permissions with status and auto-lock monitoring
@@ -8,8 +7,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/settings_provider.dart';
-import '../utils/theme.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/utils/theme.dart';
 
 class _PermissionInfo {
   /// Localized name and description, read with the active AppLocalizations.

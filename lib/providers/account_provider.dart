@@ -1,16 +1,14 @@
-// File Path: sreerajp_authenticator/lib/providers/account_provider.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2026 October 31
 // Description: Provider for managing authenticator accounts
 
 import 'package:flutter/foundation.dart';
 
-import '../models/account.dart';
-import '../services/database_service.dart';
-import '../services/encryption_service.dart';
-import '../services/otp_service.dart';
-import '../utils/app_logger.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/services/database_service.dart';
+import 'package:sreerajp_authenticator/services/encryption_service.dart';
+import 'package:sreerajp_authenticator/services/otp_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
 
 /// Outcome of an [AccountsProvider.importData] call: how many accounts
 /// were newly added versus skipped as duplicates.
@@ -26,7 +24,6 @@ class AccountsProvider extends ChangeNotifier {
   final DatabaseService _db = DatabaseService.instance;
   final EncryptionService _encryption = EncryptionService();
   bool _isLoading = false;
-  bool _isPreDecrypting = false;
   bool _loadFailed = false;
 
   final Set<String> _selectedTags = {};
@@ -34,7 +31,6 @@ class AccountsProvider extends ChangeNotifier {
   // Getters
   List<Account> get accounts => _accounts;
   bool get isLoading => _isLoading;
-  bool get isPreDecrypting => _isPreDecrypting;
 
   /// The last load failed, so an empty list does not mean an empty vault.
   bool get loadFailed => _loadFailed;
@@ -48,10 +44,6 @@ class AccountsProvider extends ChangeNotifier {
     final list = tagsSet.toList();
     list.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     return list;
-  }
-
-  AccountsProvider() {
-    loadAccounts();
   }
 
   // ====================== TAG METHODS ======================
@@ -173,26 +165,23 @@ class AccountsProvider extends ChangeNotifier {
 
   Future<void> loadAccounts() async {
     _isLoading = true;
-    _isPreDecrypting = true;
     await Future.microtask(() => notifyListeners());
 
     try {
+      // SQL already orders by sortOrder, then createdAt. Do not sort again
+      // here: Dart's sort is not stable, so accounts with the same sortOrder
+      // could change places.
       _accounts = await _db.getAllAccounts();
-
-      // Sort accounts by sortOrder
-      _accounts.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
       // Clear cache and pre-decrypt secrets
       OTPService.clearCache();
       await OTPService.preDecryptAllSecrets(_accounts);
 
-      _isPreDecrypting = false;
       _loadFailed = false;
     } catch (e) {
       AppLogger.error('Failed to load accounts', e);
       _loadFailed = true;
       _accounts = [];
-      _isPreDecrypting = false;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -294,20 +283,30 @@ class AccountsProvider extends ChangeNotifier {
     return await _encryption.decrypt(encryptedSecret);
   }
 
-  void reorderAccounts(int oldIndex, int newIndex) {
+  /// Moves an account in the manual order. The list changes at once; the new
+  /// order is then saved in one transaction. If saving fails, the saved order
+  /// is read back, so the screen never shows an order that was not saved.
+  Future<void> reorderAccounts(int oldIndex, int newIndex) async {
     if (newIndex > oldIndex) {
       newIndex -= 1;
     }
-    final Account item = _accounts.removeAt(oldIndex);
-    _accounts.insert(newIndex, item);
+    final updated = List<Account>.of(_accounts);
+    final item = updated.removeAt(oldIndex);
+    updated.insert(newIndex, item);
+    _accounts = [
+      for (var i = 0; i < updated.length; i++)
+        updated[i].copyWith(sortOrder: i),
+    ];
     notifyListeners();
-    _saveAccountOrder();
-  }
 
-  Future<void> _saveAccountOrder() async {
-    for (int i = 0; i < _accounts.length; i++) {
-      final account = _accounts[i];
-      await _db.updateAccount(account.copyWith(sortOrder: i));
+    try {
+      await _db.updateSortOrders([
+        for (final account in _accounts)
+          if (account.id != null) account.id!,
+      ]);
+    } catch (e) {
+      AppLogger.error('Failed to save account order', e);
+      await loadAccounts();
     }
   }
 

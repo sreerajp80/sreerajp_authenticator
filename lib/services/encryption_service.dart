@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/services/encryption_service.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2025 October 14
 // Description: Service for handling AES encryption and secure storage
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -10,7 +8,7 @@ import 'package:encrypt/encrypt.dart' as enc;
 import 'dart:convert';
 import 'dart:math';
 
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 class EncryptionService {
   static const _storage = FlutterSecureStorage();

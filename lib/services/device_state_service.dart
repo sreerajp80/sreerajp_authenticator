@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 class DeviceStateService {
   static const MethodChannel _channel = MethodChannel(

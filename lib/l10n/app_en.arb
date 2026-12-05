@@ -1514,9 +1514,9 @@
   "@titleAutoLockTimeout": {
     "description": "Row and dialog title. Keep short."
   },
-  "labelLockImmediately": "Immediately",
-  "@labelLockImmediately": {
-    "description": "Auto-lock option. Keep short."
+  "labelLockOnLeaveOnly": "Only when leaving",
+  "@labelLockOnLeaveOnly": {
+    "description": "Auto-lock option: no idle lock while the app is open; it locks only when the user leaves the app. Keep short."
   },
   "labelMinutesCount": "{minutes} min",
   "@labelMinutesCount": {
@@ -3240,7 +3240,7 @@
   "@helpLock06": {
     "description": "Help: biometric and app lock: heading."
   },
-  "helpLock07": "As soon as you leave the app, switch apps, or lock the phone screen, the app locks. While it is open, it also locks after the auto-lock timeout.",
+  "helpLock07": "As soon as you leave the app, switch apps, or lock the phone screen, the app locks. While it is open, it also locks when the screen has not been touched for the auto-lock time.",
   "@helpLock07": {
     "description": "Help: biometric and app lock: bullet point."
   },

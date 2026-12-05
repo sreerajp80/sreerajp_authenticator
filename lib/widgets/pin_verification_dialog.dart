@@ -1,5 +1,3 @@
-// File Path: sreerajp_authenticator/lib/widgets/pin_verification_dialog.dart
-
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +5,8 @@ import 'package:flutter/services.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/settings_provider.dart';
-import '../services/auth_service.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/services/auth_service.dart';
 
 /// Asks for the app PIN (or the phone lock when no PIN is set).
 /// [purpose] is one localized sentence that says why, shown under the title.

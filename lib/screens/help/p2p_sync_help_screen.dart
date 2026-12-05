@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/help/p2p_sync_help_screen.dart
 // Author: Sreeraj P
 // Description: User-facing guide for local Wi-Fi P2P device-to-device account transfer
 
@@ -6,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 class P2PSyncHelpScreen extends StatelessWidget {
   const P2PSyncHelpScreen({super.key});

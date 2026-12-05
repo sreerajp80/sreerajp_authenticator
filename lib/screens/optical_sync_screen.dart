@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/optical_sync_screen.dart
 // Author: Sreeraj P
 // Description: Optical Air-Gap Sync UI. The receiving device shows a one-time
 //   transfer code; the user types it on the transmitting device, which then shows
@@ -11,12 +10,13 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/widgets/sync_error_text.dart';
 
-import '../providers/account_provider.dart';
-import '../providers/settings_provider.dart';
-import '../providers/sync_provider.dart';
-import '../services/optical_sync_service.dart';
-import '../utils/constants.dart';
-import '../widgets/qr_camera_view.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/sync_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/services/optical_sync_service.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
+import 'package:sreerajp_authenticator/widgets/qr_camera_view.dart';
 
 enum OpticalSyncMode { transmit, receive }
 
@@ -86,7 +86,9 @@ class _OpticalSyncScreenState extends State<OpticalSyncScreen> {
     final settingsProvider = context.read<SettingsProvider>();
     await context.read<SyncProvider>().startOpticalTransmitting(
       accounts: accountsProvider.accounts,
-      settingsSnapshot: settingsProvider.syncableSettingsSnapshot(),
+      settingsSnapshot: settingsProvider.syncableSettingsSnapshot(
+        context.read<ThemeProvider>(),
+      ),
       transferCode: code,
       fps: 12,
     );
@@ -100,12 +102,17 @@ class _OpticalSyncScreenState extends State<OpticalSyncScreen> {
     if (!raw.startsWith(_framePrefix)) return;
     final accountsProvider = context.read<AccountsProvider>();
     final settingsProvider = context.read<SettingsProvider>();
+    final themeProvider = context.read<ThemeProvider>();
 
     context.read<SyncProvider>().processOpticalFrame(
       rawFrame: raw,
       importData: (data) => accountsProvider.importData(data),
       applySettings: (settings, {required overwrite}) =>
-          settingsProvider.applySyncedSettings(settings, overwrite: overwrite),
+          settingsProvider.applySyncedSettings(
+            settings,
+            overwrite: overwrite,
+            theme: themeProvider,
+          ),
     );
   }
 

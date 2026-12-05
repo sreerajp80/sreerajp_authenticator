@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/help/faq_troubleshooting_help_screen.dart
 // Author: Sreeraj P
 // Description: User-facing FAQ and troubleshooting guide addressing common questions
 
@@ -7,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/config/app_config.dart';
 
-import '../../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 class FaqTroubleshootingHelpScreen extends StatelessWidget {
   const FaqTroubleshootingHelpScreen({super.key});

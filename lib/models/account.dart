@@ -1,21 +1,21 @@
-// File Path: sreerajp_authenticator/lib/models/account.dart
 // Author: Sreeraj P
 // Description: Model class for Account with tags support
 
+/// One saved account. Immutable: use [copyWith] to change a value.
 class Account {
-  int? id;
-  String name;
-  String secret;
-  String? issuer;
-  String? description;
-  String type; // 'totp' or 'hotp'
-  int? counter; // For HOTP
-  int digits;
-  int period; // For TOTP (usually 30 seconds)
-  String algorithm; // SHA1, SHA256, SHA512
-  List<String> tags;
-  DateTime createdAt;
-  int sortOrder;
+  final int? id;
+  final String name;
+  final String secret;
+  final String? issuer;
+  final String? description;
+  final String type; // 'totp' or 'hotp'
+  final int? counter; // For HOTP
+  final int digits;
+  final int period; // For TOTP (usually 30 seconds)
+  final String algorithm; // SHA1, SHA256, SHA512
+  final List<String> tags;
+  final DateTime createdAt;
+  final int sortOrder;
 
   Account({
     this.id,
@@ -31,7 +31,7 @@ class Account {
     List<String>? tags,
     DateTime? createdAt,
     this.sortOrder = 0,
-  }) : tags = tags ?? const [],
+  }) : tags = List.unmodifiable(tags ?? const <String>[]),
        createdAt = createdAt ?? DateTime.now();
 
   static List<String> _parseTags(dynamic rawTags) {

@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/tag_management_screen.dart
 // Author: Sreeraj P
 // Description: Screen for managing tags (viewing member counts, renaming tags across accounts, deleting tags)
 
@@ -7,8 +6,8 @@ import 'package:provider/provider.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/account_provider.dart';
-import '../utils/app_logger.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
 
 class TagManagementScreen extends StatefulWidget {
   const TagManagementScreen({super.key});

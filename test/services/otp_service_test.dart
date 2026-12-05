@@ -246,20 +246,6 @@ void main() {
     });
   });
 
-  group('getRemainingSeconds', () {
-    test('returns value in range [1, period]', () {
-      final remaining = OTPService.getRemainingSeconds(30);
-      expect(remaining, greaterThanOrEqualTo(1));
-      expect(remaining, lessThanOrEqualTo(30));
-    });
-
-    test('works with non-standard periods', () {
-      final remaining = OTPService.getRemainingSeconds(60);
-      expect(remaining, greaterThanOrEqualTo(1));
-      expect(remaining, lessThanOrEqualTo(60));
-    });
-  });
-
   group('parseOtpAuthUri', () {
     test('parses standard TOTP URI', () {
       const uri =
@@ -327,53 +313,12 @@ void main() {
     });
   });
 
-  group('generateOtpAuthUri', () {
-    test('generates valid TOTP URI', () {
-      final account = Account(
-        name: 'user@example.com',
-        secret: 'encrypted-doesnt-matter',
-        issuer: 'TestIssuer',
-        type: 'totp',
-        digits: 6,
-        period: 30,
-        algorithm: 'SHA1',
+  group('parseOtpAuthUri with a full URI', () {
+    test('reads every field of a TOTP URI', () {
+      final parsed = OTPService.parseOtpAuthUri(
+        'otpauth://totp/MyApp:roundtrip?secret=JBSWY3DPEHPK3PXP'
+        '&issuer=MyApp&algorithm=SHA256&digits=8&period=60',
       );
-
-      final uri = OTPService.generateOtpAuthUri(account, 'JBSWY3DPEHPK3PXP');
-      expect(uri, contains('otpauth://totp/'));
-      expect(uri, contains('TestIssuer'));
-      expect(uri, contains('user%40example.com'));
-      expect(uri, contains('secret=JBSWY3DPEHPK3PXP'));
-      expect(uri, contains('digits=6'));
-      expect(uri, contains('period=30'));
-      expect(uri, contains('algorithm=SHA1'));
-    });
-
-    test('cleans secret (removes spaces/dashes, uppercases)', () {
-      final account = Account(
-        name: 'test',
-        secret: 'x',
-        issuer: 'Issuer',
-        type: 'totp',
-      );
-
-      final uri = OTPService.generateOtpAuthUri(account, 'jbsw y3dp ehpk 3pxp');
-      expect(uri, contains('secret=JBSWY3DPEHPK3PXP'));
-    });
-
-    test('round-trips with parseOtpAuthUri', () {
-      final original = Account(
-        name: 'roundtrip',
-        secret: 'x',
-        issuer: 'MyApp',
-        type: 'totp',
-        digits: 8,
-        period: 60,
-        algorithm: 'SHA256',
-      );
-
-      final uri = OTPService.generateOtpAuthUri(original, 'JBSWY3DPEHPK3PXP');
-      final parsed = OTPService.parseOtpAuthUri(uri);
 
       expect(parsed, isNotNull);
       expect(parsed!.name, 'roundtrip');
@@ -396,11 +341,10 @@ void main() {
       algorithm: 'SHA1',
     );
 
-    test('URI round trip keeps HOTP and its counter', () {
-      final uri = OTPService.generateOtpAuthUri(hotp(7), rfcSecret);
-      expect(uri, startsWith('otpauth://hotp/'));
-      expect(uri, isNot(contains('period=')));
-      final parsed = OTPService.parseOtpAuthUri(uri)!;
+    test('an HOTP URI keeps HOTP and its counter', () {
+      final parsed = OTPService.parseOtpAuthUri(
+        'otpauth://hotp/Acme:me?secret=$rfcSecret&counter=7',
+      )!;
       expect(parsed.type, 'hotp');
       expect(parsed.counter, 7);
     });

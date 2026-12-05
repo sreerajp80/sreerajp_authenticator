@@ -14,7 +14,7 @@ sreerajp_authenticator/
 |-- assets/                Bundled application assets (config, icons, brands, images)
 |-- change_log/            Completed change logs (yyyymmdd_hhMMss_<short-slug>.md)
 |-- docs/                  Project documentation and shared Flutter guidelines submodule
-|-- fonts/                 Inter font files declared in pubspec.yaml
+|-- fonts/                 Noto Sans Malayalam / Devanagari fonts declared in pubspec.yaml
 |-- lib/                   Flutter application source
 |-- plans/                 Change proposals (yyyymmdd_hhMMss_<short-slug>.md)
 |-- test/                  Unit and widget tests mirroring app layers
@@ -144,6 +144,7 @@ The `test/` folder mirrors the production structure so each layer has focused co
 test/
 |-- config/
 |   `-- app_flavor_config_test.dart
+|-- fonts/                  Inter: test-only stand-in for the phone font (not shipped)
 |-- models/
 |   `-- account_test.dart
 |-- providers/

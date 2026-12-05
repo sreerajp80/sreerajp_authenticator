@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
 import 'package:sreerajp_authenticator/services/auth_service.dart';
 import 'package:sreerajp_authenticator/utils/constants.dart';
 
@@ -108,25 +109,71 @@ void main() {
       },
     );
 
-    test('setSyncInProgress(true) suppresses idle auto-lock', () async {
-      final provider = SettingsProvider();
-      await provider.initialized;
+    group('idle auto-lock (locks after no touch)', () {
+      late int now;
+      late SettingsProvider provider;
 
-      await provider.setAppLockPin('1234');
-      await provider.setAppLockEnabled(true);
-      // Timeout 0 means "lock on the next check".
-      await provider.setAutoLockTimeout(0);
-      expect(provider.isLocked, isFalse);
+      setUp(() async {
+        now = 1000000;
+        provider = SettingsProvider(nowMs: () => now);
+        await provider.initialized;
+        await provider.setAppLockPin('1234');
+        await provider.setAppLockEnabled(true);
+        await provider.setAutoLockTimeout(30);
+      });
 
-      // While a sync is active, an auto-lock check must not lock.
-      provider.setSyncInProgress(true);
-      provider.checkAndLockApp();
-      expect(provider.isLocked, isFalse);
+      tearDown(() => provider.dispose());
 
-      // Once the sync ends, normal auto-lock resumes.
-      provider.setSyncInProgress(false);
-      provider.checkAndLockApp();
-      expect(provider.isLocked, isTrue);
+      test('a touch before the timeout keeps the app open', () {
+        now += 20 * 1000;
+        provider.recordActivity();
+        // 40 s after unlock, but only 20 s after the last touch.
+        now += 20 * 1000;
+        provider.checkIdleLock();
+        expect(provider.isLocked, isFalse);
+      });
+
+      test('no touch for the timeout locks the app', () {
+        now += 29 * 1000;
+        provider.checkIdleLock();
+        expect(provider.isLocked, isFalse);
+
+        now += 1000;
+        provider.checkIdleLock();
+        expect(provider.isLocked, isTrue);
+      });
+
+      test('"Only when leaving" (0) never idle-locks', () async {
+        await provider.setAutoLockTimeout(0);
+        now += 3600 * 1000;
+        provider.checkIdleLock();
+        expect(provider.isLocked, isFalse);
+      });
+
+      test('leaving the app always locks, whatever the timeout', () async {
+        await provider.setAutoLockTimeout(600);
+        await provider.onAppPaused();
+        expect(provider.isLocked, isTrue);
+      });
+
+      test('a sync in progress holds the idle lock', () {
+        provider.setSyncInProgress(true);
+        now += 3600 * 1000;
+        provider.checkIdleLock();
+        expect(provider.isLocked, isFalse);
+
+        // Ending the sync counts as activity and restarts the timer.
+        provider.setSyncInProgress(false);
+        expect(provider.isLocked, isFalse);
+        now += 30 * 1000;
+        provider.checkIdleLock();
+        expect(provider.isLocked, isTrue);
+      });
+
+      test('a timeout outside the menu values is ignored', () async {
+        await provider.setAutoLockTimeout(45);
+        expect(provider.autoLockTimeout, 30);
+      });
     });
 
     test(
@@ -368,12 +415,15 @@ void main() {
       () async {
         final provider = SettingsProvider();
         await provider.initialized;
+        final theme = ThemeProvider(
+          prefs: await SharedPreferences.getInstance(),
+        );
 
-        await provider.setThemeMode(ThemeMode.dark);
-        await provider.setAutoLockTimeout(120);
+        await theme.setThemeMode(ThemeMode.dark);
+        await provider.setAutoLockTimeout(300);
         await provider.setSyncHostIdleTimeout(300);
 
-        final snap = provider.syncableSettingsSnapshot();
+        final snap = provider.syncableSettingsSnapshot(theme);
 
         expect(snap.keys.toSet(), {
           AppConstants.syncSettingThemeMode,
@@ -381,7 +431,7 @@ void main() {
           AppConstants.syncSettingSyncHostIdleTimeout,
         });
         expect(snap[AppConstants.syncSettingThemeMode], ThemeMode.dark.index);
-        expect(snap[AppConstants.syncSettingAutoLockTimeout], 120);
+        expect(snap[AppConstants.syncSettingAutoLockTimeout], 300);
         expect(snap[AppConstants.syncSettingSyncHostIdleTimeout], 300);
       },
     );
@@ -389,16 +439,22 @@ void main() {
     test('applySyncedSettings with overwrite applies all values', () async {
       final provider = SettingsProvider();
       await provider.initialized;
+      final theme = ThemeProvider(prefs: await SharedPreferences.getInstance());
 
-      final applied = await provider.applySyncedSettings({
-        AppConstants.syncSettingThemeMode: ThemeMode.dark.index,
-        AppConstants.syncSettingAutoLockTimeout: 90,
-        AppConstants.syncSettingSyncHostIdleTimeout: 240,
-      }, overwrite: true);
+      final applied = await provider.applySyncedSettings(
+        {
+          AppConstants.syncSettingThemeMode: ThemeMode.dark.index,
+          AppConstants.syncSettingAutoLockTimeout: 600,
+          AppConstants.syncSettingSyncHostIdleTimeout: 240,
+        },
+        overwrite: true,
+        theme: theme,
+      );
 
       expect(applied, 3);
-      expect(provider.themeMode, ThemeMode.dark);
-      expect(provider.autoLockTimeout, 90);
+      // The theme on screen changes at once, not after a restart.
+      expect(theme.themeMode, ThemeMode.dark);
+      expect(provider.autoLockTimeout, 600);
       expect(provider.syncHostIdleTimeout, 240);
     });
 
@@ -407,19 +463,26 @@ void main() {
       () async {
         final provider = SettingsProvider();
         await provider.initialized;
+        final theme = ThemeProvider(
+          prefs: await SharedPreferences.getInstance(),
+        );
 
         // The receiver has already chosen a theme and auto-lock.
-        await provider.setThemeMode(ThemeMode.light);
+        await theme.setThemeMode(ThemeMode.light);
         await provider.setAutoLockTimeout(30);
 
-        final applied = await provider.applySyncedSettings({
-          AppConstants.syncSettingThemeMode: ThemeMode.dark.index,
-          AppConstants.syncSettingAutoLockTimeout: 300,
-        }, overwrite: false);
+        final applied = await provider.applySyncedSettings(
+          {
+            AppConstants.syncSettingThemeMode: ThemeMode.dark.index,
+            AppConstants.syncSettingAutoLockTimeout: 300,
+          },
+          overwrite: false,
+          theme: theme,
+        );
 
         // Both keys already set → nothing applied, receiver's choices retained.
         expect(applied, 0);
-        expect(provider.themeMode, ThemeMode.light);
+        expect(theme.themeMode, ThemeMode.light);
         expect(provider.autoLockTimeout, 30);
       },
     );
@@ -428,9 +491,11 @@ void main() {
       final provider = SettingsProvider();
       await provider.initialized;
 
-      await provider.applySyncedSettings({
-        AppConstants.syncSettingSyncHostIdleTimeout: 99999,
-      }, overwrite: true);
+      await provider.applySyncedSettings(
+        {AppConstants.syncSettingSyncHostIdleTimeout: 99999},
+        overwrite: true,
+        theme: ThemeProvider(prefs: await SharedPreferences.getInstance()),
+      );
 
       expect(provider.syncHostIdleTimeout, AppConstants.syncHostIdleTimeoutMax);
     });
@@ -439,12 +504,19 @@ void main() {
       final provider = SettingsProvider();
       await provider.initialized;
 
-      final applied = await provider.applySyncedSettings({
-        'not_a_setting': 5,
-        AppConstants.syncSettingThemeMode: 'dark', // wrong type
-      }, overwrite: true);
+      final applied = await provider.applySyncedSettings(
+        {
+          'not_a_setting': 5,
+          AppConstants.syncSettingThemeMode: 'dark', // wrong type
+          // Not one of the menu values.
+          AppConstants.syncSettingAutoLockTimeout: 999999,
+        },
+        overwrite: true,
+        theme: ThemeProvider(prefs: await SharedPreferences.getInstance()),
+      );
 
       expect(applied, 0);
+      expect(provider.autoLockTimeout, AppConstants.defaultAutoLockTimeout);
     });
   });
 }

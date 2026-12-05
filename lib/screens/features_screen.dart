@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/features_screen.dart
 // Author: Sreeraj P
 // Description: Showcase screen listing all features and capabilities of Authenticator SP with auto-lock monitoring
 
@@ -7,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/config/app_config.dart';
 
-import '../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 class _AppFeature {
   final String title;

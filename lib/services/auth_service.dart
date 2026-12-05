@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/services/auth_service.dart
 // Author: Sreeraj P
 // Created: 2025 September 30
-// Last Modified: 2026 April 05
 // Description: Service for handling authentication including app PIN, phone lock, recovery, and lockouts
 
 import 'dart:convert';
@@ -15,8 +13,8 @@ import 'package:local_auth/local_auth.dart';
 import 'package:pointycastle/export.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/app_logger.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 Uint8List _derivePbkdf2Hash(String value, Uint8List salt, int iterations) {
   final pbkdf2 = PBKDF2KeyDerivator(

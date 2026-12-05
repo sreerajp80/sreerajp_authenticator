@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/services/export_import_service.dart
 // Author: Sreeraj P
 // Created: 2025 September 30
-// Last Modified: 2026 November 26
 // Description: Service for exporting and importing account data with re-encryption
 
 import 'dart:convert';
@@ -14,12 +12,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:pointycastle/export.dart';
 
-import '../models/account.dart';
-import '../utils/app_logger.dart';
-import '../utils/constants.dart';
-import 'encryption_service.dart';
-import 'file_picker_cleanup.dart';
-import 'p2p_sync_service.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
+import 'package:sreerajp_authenticator/services/encryption_service.dart';
+import 'package:sreerajp_authenticator/services/file_picker_cleanup.dart';
+import 'package:sreerajp_authenticator/services/p2p_sync_service.dart';
 
 /// The backup password is wrong or the file is damaged. The UI shows a
 /// localized message for it.

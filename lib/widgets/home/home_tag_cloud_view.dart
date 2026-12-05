@@ -1,12 +1,11 @@
-// File Path: sreerajp_authenticator/lib/widgets/home/home_tag_cloud_view.dart
 // Author: Sreeraj P
 // Description: Tag Cloud View widget displaying all account tags with account member counts
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/account_provider.dart';
-import '../../screens/tag_management_screen.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/screens/tag_management_screen.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 

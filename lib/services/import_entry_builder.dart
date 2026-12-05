@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/import_entry_builder.dart
 // Author: Sreeraj P
 // Description: Checks one account read from an Aegis or 2FAS export and turns
 // it into an ImportEntry. All input is untrusted.

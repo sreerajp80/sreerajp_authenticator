@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/utils/theme.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2025 October 12
 // Description: App theme built from the chosen accent colour, with raised card shadows
 
 import 'package:material_ui/material_ui.dart';
@@ -68,9 +66,6 @@ class AppTheme {
       _lightThemes.putIfAbsent(accent, () => _buildLight(accent.light));
   static ThemeData dark(AppAccent accent) =>
       _darkThemes.putIfAbsent(accent, () => _buildDark(accent.dark));
-
-  static final lightTheme = light(AppAccent.blue);
-  static final darkTheme = dark(AppAccent.blue);
 
   // LIGHT THEME
   static ThemeData _buildLight(Color accent) => ThemeData(

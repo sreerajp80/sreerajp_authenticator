@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/file_picker_cleanup.dart
 // Author: Sreeraj P
 // Description: Deletes the copies the file picker keeps in the app's cache.
 //   On Android, every picked file is copied into cache/file_picker/ and the

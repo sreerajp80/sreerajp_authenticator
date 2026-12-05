@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/appearance_screen.dart
 // Author: Sreeraj P
 // Description: Appearance preferences hub reached from Settings -> Appearance with auto-lock monitoring
 
@@ -7,10 +6,10 @@ import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/config/app_config.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/settings_provider.dart';
-import '../providers/theme_provider.dart';
-import 'accent_color_settings_screen.dart';
-import 'theme_mode_settings_screen.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/screens/accent_color_settings_screen.dart';
+import 'package:sreerajp_authenticator/screens/theme_mode_settings_screen.dart';
 
 /// Appearance preferences hub reached from Settings -> Appearance.
 class AppearanceScreen extends StatelessWidget {

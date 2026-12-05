@@ -1,5 +1,3 @@
-// File Path: sreerajp_authenticator/lib/widgets/add_account/advanced_settings_card.dart
-
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
 import 'package:material_ui/material_ui.dart';

@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/theme_mode_settings_screen.dart
 // Author: Sreeraj P
 // Description: Configuration screen for Light / Dark / System theme mode selection with live feedback
 
@@ -6,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/settings_provider.dart';
-import '../providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
 
 /// Configuration screen for Light / Dark / System theme mode selection.
 class ThemeModeSettingsScreen extends StatelessWidget {

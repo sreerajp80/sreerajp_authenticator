@@ -27,6 +27,7 @@ void main() {
 
     Future<AccountsProvider> withHotp() async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await settleAsyncWork();
       await provider.addAccount(
         makeAccount(type: 'hotp', counter: 0, secret: rfcSecret),
@@ -64,6 +65,7 @@ void main() {
   group('Google Authenticator import', () {
     test('an imported HOTP account continues from its counter', () async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await settleAsyncWork();
       final account = GoogleMigrationService.parse(
         migrationLink(
@@ -84,6 +86,7 @@ void main() {
 
     test('the duplicate check matches what import skips', () async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await settleAsyncWork();
       final account = makeAccount(name: 'Me', issuer: 'Site');
       await provider.importData({
@@ -104,6 +107,7 @@ void main() {
 
     test('a failed save leaves no accounts', () async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await settleAsyncWork();
       // The second account breaks a NOT NULL column inside the transaction.
       final database = await db.database;
@@ -125,6 +129,7 @@ void main() {
   group('AccountsProvider', () {
     test('reports a failed load, and clears it after a good load', () async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await waitForCondition(() => !provider.isLoading);
       expect(provider.loadFailed, isFalse);
 
@@ -148,11 +153,10 @@ void main() {
 
       final provider = AccountsProvider();
 
+      await provider.loadAccounts();
+
       await waitForCondition(
-        () =>
-            provider.accounts.length == 3 &&
-            !provider.isLoading &&
-            !provider.isPreDecrypting,
+        () => provider.accounts.length == 3 && !provider.isLoading,
       );
 
       expect(provider.accounts.map((account) => account.name).toList(), [
@@ -162,8 +166,50 @@ void main() {
       ]);
     });
 
+    test('accounts with the same sortOrder keep their created order', () async {
+      // Imports give every account sortOrder 0; more than 32 of them is where
+      // an unstable sort would start to mix them up.
+      final start = DateTime(2026, 1, 1);
+      for (var i = 0; i < 40; i++) {
+        await db.createAccount(
+          makeAccount(
+            name: 'A$i',
+            sortOrder: 0,
+          ).copyWith(createdAt: start.add(Duration(minutes: i))),
+        );
+      }
+
+      final provider = AccountsProvider();
+      await provider.loadAccounts();
+
+      expect(provider.accounts.map((a) => a.name).toList(), [
+        for (var i = 0; i < 40; i++) 'A$i',
+      ]);
+    });
+
+    test('reorderAccounts saves the whole new order', () async {
+      await db.createAccount(makeAccount(name: 'First', sortOrder: 0));
+      await db.createAccount(makeAccount(name: 'Second', sortOrder: 1));
+      await db.createAccount(makeAccount(name: 'Third', sortOrder: 2));
+      final provider = AccountsProvider();
+      await provider.loadAccounts();
+
+      // Drag "Third" to the top.
+      await provider.reorderAccounts(2, 0);
+
+      expect(provider.accounts.map((a) => a.name).toList(), [
+        'Third',
+        'First',
+        'Second',
+      ]);
+      final saved = await db.getAllAccounts();
+      expect(saved.map((a) => a.name).toList(), ['Third', 'First', 'Second']);
+      expect(saved.map((a) => a.sortOrder).toList(), [0, 1, 2]);
+    });
+
     test('addAccount encrypts the secret before persisting', () async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await settleAsyncWork();
 
       const plainSecret = 'JBSWY3DPEHPK3PXP';
@@ -190,11 +236,10 @@ void main() {
         await db.createAccount(makeAccount(name: 'Three'));
 
         final provider = AccountsProvider();
+
+        await provider.loadAccounts();
         await waitForCondition(
-          () =>
-              provider.accounts.length == 3 &&
-              !provider.isLoading &&
-              !provider.isPreDecrypting,
+          () => provider.accounts.length == 3 && !provider.isLoading,
         );
 
         await provider.deleteMultipleAccounts([id1, id2]);
@@ -216,11 +261,10 @@ void main() {
         await db.createAccount(makeAccount(name: 'GitHub', issuer: 'GitHub'));
 
         final provider = AccountsProvider();
+
+        await provider.loadAccounts();
         await waitForCondition(
-          () =>
-              provider.accounts.length == 1 &&
-              !provider.isLoading &&
-              !provider.isPreDecrypting,
+          () => provider.accounts.length == 1 && !provider.isLoading,
         );
 
         final data = <String, dynamic>{
@@ -242,6 +286,7 @@ void main() {
 
     test('importData saves all new accounts with encrypted secrets', () async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await waitForCondition(() => !provider.isLoading);
 
       const plainSecret = 'JBSWY3DPEHPK3PXP';
@@ -263,6 +308,7 @@ void main() {
     test('importData saves nothing if a write fails midway', () async {
       await db.createAccount(makeAccount(name: 'Existing'));
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await waitForCondition(
         () => provider.accounts.length == 1 && !provider.isLoading,
       );
@@ -297,6 +343,7 @@ void main() {
 
     test('importData saves nothing if an item is malformed', () async {
       final provider = AccountsProvider();
+      await provider.loadAccounts();
       await waitForCondition(() => !provider.isLoading);
 
       await expectLater(
@@ -315,11 +362,10 @@ void main() {
       await db.createAccount(makeAccount(name: 'AWS', tags: ['Work', 'Cloud']));
 
       final provider = AccountsProvider();
+
+      await provider.loadAccounts();
       await waitForCondition(
-        () =>
-            provider.accounts.length == 2 &&
-            !provider.isLoading &&
-            !provider.isPreDecrypting,
+        () => provider.accounts.length == 2 && !provider.isLoading,
       );
 
       expect(provider.getAccountCountForTag('Work'), 2);
@@ -342,11 +388,10 @@ void main() {
       );
 
       final provider = AccountsProvider();
+
+      await provider.loadAccounts();
       await waitForCondition(
-        () =>
-            provider.accounts.length == 1 &&
-            !provider.isLoading &&
-            !provider.isPreDecrypting,
+        () => provider.accounts.length == 1 && !provider.isLoading,
       );
 
       await provider.deleteTag('Work');
@@ -367,11 +412,10 @@ void main() {
         );
 
         final provider = AccountsProvider();
+
+        await provider.loadAccounts();
         await waitForCondition(
-          () =>
-              provider.accounts.length == 2 &&
-              !provider.isLoading &&
-              !provider.isPreDecrypting,
+          () => provider.accounts.length == 2 && !provider.isLoading,
         );
 
         // Append tags

@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/help/help_home_screen.dart
 // Author: Sreeraj P
 // Description: Help Center and knowledge base hub for Authenticator SP with auto-lock monitoring
 
@@ -7,16 +6,16 @@ import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/config/app_config.dart';
 
-import '../../providers/settings_provider.dart';
-import 'backup_help_screen.dart';
-import 'biometrics_help_screen.dart';
-import 'faq_troubleshooting_help_screen.dart';
-import 'getting_started_help_screen.dart';
-import 'optical_sync_help_screen.dart';
-import 'p2p_sync_help_screen.dart';
-import 'tag_management_help_screen.dart';
-import 'time_sync_help_screen.dart';
-import 'vault_security_help_screen.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/screens/help/backup_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/biometrics_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/faq_troubleshooting_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/getting_started_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/optical_sync_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/p2p_sync_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/tag_management_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/time_sync_help_screen.dart';
+import 'package:sreerajp_authenticator/screens/help/vault_security_help_screen.dart';
 
 /// Help Center and knowledge base hub reached from Settings -> Help.
 class HelpHomeScreen extends StatelessWidget {

@@ -1,6 +1,4 @@
-// File Path: sreerajp_authenticator/lib/screens/backup_restore_screen.dart
 // Author: Sreeraj P
-// Last Modified: 2025 October 14
 // Description: Screen for encrypted backup and restore only
 
 import 'package:material_ui/material_ui.dart';
@@ -8,13 +6,13 @@ import 'package:provider/provider.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../models/import_entry.dart';
-import '../providers/account_provider.dart';
-import '../services/app_import_service.dart';
-import '../services/export_import_service.dart';
-import '../utils/app_logger.dart';
-import '../providers/settings_provider.dart';
-import 'import_review_screen.dart';
+import 'package:sreerajp_authenticator/models/import_entry.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/services/app_import_service.dart';
+import 'package:sreerajp_authenticator/services/export_import_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/screens/import_review_screen.dart';
 
 class BackupRestoreScreen extends StatefulWidget {
   const BackupRestoreScreen({super.key});

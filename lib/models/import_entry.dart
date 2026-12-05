@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/models/import_entry.dart
 // Author: Sreeraj P
 // Description: One account read from another app's export (Google
 // Authenticator, Aegis or 2FAS), or the reason it cannot be imported.

@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/screens/add_account_screen.dart
 // Author: Sreeraj P
 // Created: 2025 September 30
-// Last Modified: 2025 October 09
 // Description: Screen for adding or editing authenticator accounts with PIN protection for sensitive fields
 
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
@@ -11,16 +9,16 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../models/account.dart';
-import '../providers/account_provider.dart';
-import '../providers/settings_provider.dart';
-import 'qr_scanner_screen.dart';
-import 'security_screen.dart';
-import '../services/auth_service.dart';
-import '../utils/app_logger.dart';
-import '../widgets/pin_verification_dialog.dart';
-import '../widgets/add_account/account_info_card.dart';
-import '../widgets/add_account/advanced_settings_card.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/screens/qr_scanner_screen.dart';
+import 'package:sreerajp_authenticator/screens/security_screen.dart';
+import 'package:sreerajp_authenticator/services/auth_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/widgets/pin_verification_dialog.dart';
+import 'package:sreerajp_authenticator/widgets/add_account/account_info_card.dart';
+import 'package:sreerajp_authenticator/widgets/add_account/advanced_settings_card.dart';
 
 class AddAccountScreen extends StatefulWidget {
   final Account? accountToEdit;

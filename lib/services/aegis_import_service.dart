@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/aegis_import_service.dart
 // Author: Sreeraj P
 // Description: Reads an Aegis vault export (plain or password-protected).
 // Format: docs/vault.md and docs/decrypt.py in the Aegis repository.

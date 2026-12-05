@@ -57,26 +57,31 @@ final Map<String, Widget> a11yScreens = {
 var _fontsLoaded = false;
 
 /// The default test font draws every letter as a wide square, which makes
-/// widths meaningless. Inter is close to the phone's own font, and the Noto
+/// widths meaningless. Inter is close to the phone's own font; it is only a
+/// test stand-in, kept in `test/fonts/` and not shipped in the app. The Noto
 /// fonts are what the app itself falls back to for Malayalam and Sanskrit.
 Future<void> _loadRealFonts() async {
   if (_fontsLoaded) return;
   _fontsLoaded = true;
   const families = {
-    'Inter': ['Inter-Regular', 'Inter-Medium', 'Inter-Bold'],
+    'Inter': [
+      'test/fonts/Inter-Regular',
+      'test/fonts/Inter-Medium',
+      'test/fonts/Inter-Bold',
+    ],
     'NotoSansMalayalam': [
-      'NotoSansMalayalam-Regular',
-      'NotoSansMalayalam-Bold',
+      'fonts/NotoSansMalayalam-Regular',
+      'fonts/NotoSansMalayalam-Bold',
     ],
     'NotoSansDevanagari': [
-      'NotoSansDevanagari-Regular',
-      'NotoSansDevanagari-Bold',
+      'fonts/NotoSansDevanagari-Regular',
+      'fonts/NotoSansDevanagari-Bold',
     ],
   };
   for (final entry in families.entries) {
     final loader = FontLoader(entry.key);
     for (final file in entry.value) {
-      final bytes = File('fonts/$file.ttf').readAsBytesSync();
+      final bytes = File('$file.ttf').readAsBytesSync();
       loader.addFont(Future.value(ByteData.sublistView(bytes)));
     }
     await loader.load();
@@ -138,6 +143,7 @@ Future<void> pumpA11yScreen(
     settings = SettingsProvider();
     await settings.initialized;
     accounts = AccountsProvider();
+    await accounts.loadAccounts();
     await settleAsyncWork();
     await accounts.addAccount(
       makeAccount(name: 'user@example.com', issuer: 'GitHub', tags: ['Work']),
@@ -165,8 +171,8 @@ Future<void> pumpA11yScreen(
         locale: locale,
         supportedLocales: LocaleConfig.supportedLocales,
         localizationsDelegates: LocaleConfig.localizationsDelegates,
-        theme: _withRealFont(AppTheme.lightTheme),
-        darkTheme: _withRealFont(AppTheme.darkTheme),
+        theme: _withRealFont(AppTheme.light(AppAccent.blue)),
+        darkTheme: _withRealFont(AppTheme.dark(AppAccent.blue)),
         themeMode: themeMode,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)

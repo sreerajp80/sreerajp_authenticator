@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/screens/security_screen.dart
 // Author: Sreeraj P
 // Created: 2025 September 30
-// Last Modified: 2026 May 27
 // Description: Screen for configuring app PIN, phone lock quick unlock, and adaptive authentication
 
 import 'package:material_ui/material_ui.dart';
@@ -9,16 +7,16 @@ import 'package:provider/provider.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/account_provider.dart';
-import '../providers/locale_provider.dart';
-import '../providers/settings_provider.dart';
-import '../providers/sync_provider.dart';
-import '../providers/theme_provider.dart';
-import '../services/auth_service.dart';
-import '../services/clipboard_service.dart';
-import '../utils/constants.dart';
-import '../utils/screen_protection.dart';
-import '../widgets/pin_verification_dialog.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/providers/locale_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/sync_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/services/auth_service.dart';
+import 'package:sreerajp_authenticator/services/clipboard_service.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/screen_protection.dart';
+import 'package:sreerajp_authenticator/widgets/pin_verification_dialog.dart';
 
 enum _UnlockMethodChoice { pin, phoneLock }
 
@@ -227,7 +225,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   Future<void> _handleAutoLockTimeoutChange(SettingsProvider provider) async {
     final timeouts = {
-      for (final seconds in const [0, 30, 60, 300, 600])
+      for (final seconds in AppConstants.autoLockTimeoutOptions)
         _getAutoLockTimeoutText(seconds): seconds,
     };
 
@@ -714,7 +712,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
   }
 
   String _getAutoLockTimeoutText(int seconds) {
-    if (seconds == 0) return _l10n.labelLockImmediately;
+    if (seconds == 0) return _l10n.labelLockOnLeaveOnly;
     if (seconds < 60) return _l10n.labelSecondsCount(seconds);
     return _l10n.labelMinutesCount(seconds ~/ 60);
   }

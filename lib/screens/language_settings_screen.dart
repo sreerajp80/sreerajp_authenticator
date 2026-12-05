@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/language_settings_screen.dart
 // Author: Sreeraj P
 // Description: In-app language picker (System default, English, Malayalam, Sanskrit) with auto-lock monitoring
 

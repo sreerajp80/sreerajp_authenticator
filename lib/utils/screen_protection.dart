@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/utils/screen_protection.dart
 // Author: Sreeraj P
 // Description: Turns on screen capture protection on the platforms that have it.
 

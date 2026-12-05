@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/import_review_screen.dart
 // Author: Sreeraj P
 // Description: Lets the user review and choose the accounts found in another
 // app's export (Google Authenticator, Aegis or 2FAS) before they are saved.
@@ -7,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../models/account.dart';
-import '../providers/account_provider.dart';
-import '../models/import_entry.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/models/import_entry.dart';
 
 class ImportReviewScreen extends StatefulWidget {
   final List<ImportEntry> entries;

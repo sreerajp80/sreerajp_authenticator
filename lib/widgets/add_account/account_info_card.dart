@@ -1,11 +1,9 @@
-// File Path: sreerajp_authenticator/lib/widgets/add_account/account_info_card.dart
-
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
 import 'package:material_ui/material_ui.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import 'tag_autocomplete_field.dart';
+import 'package:sreerajp_authenticator/widgets/add_account/tag_autocomplete_field.dart';
 
 class AccountInfoCard extends StatelessWidget {
   final bool isEditing;

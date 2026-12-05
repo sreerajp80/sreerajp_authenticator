@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/optical_sync_service.dart
 // Author: Sreeraj P
 // Description: Optical Air-Gap Sync engine powered by a Fountain Code (LT Matrix)
 //   chunking algorithm and IEEE 802.3 CRC32 verification. The payload is sealed
@@ -12,8 +11,8 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:encrypt/encrypt.dart' as enc;
 
-import '../utils/constants.dart';
-import 'p2p_sync_service.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
+import 'package:sreerajp_authenticator/services/p2p_sync_service.dart';
 
 /// Why an optical sync step failed. The UI turns the code into localized
 /// text (services hold no UI text).

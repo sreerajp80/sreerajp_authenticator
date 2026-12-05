@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/utils/network_utils.dart
 // Author: Sreeraj P
 // Description: Helpers for local network discovery used by P2P LAN sync.
 

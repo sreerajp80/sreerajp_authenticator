@@ -56,7 +56,10 @@ void main() {
   // Status labels are drawn on a 10% tint of their own colour over the card.
   for (final entry in {
     'light': (Brightness.light, AppTheme.backgroundLight),
-    'dark': (Brightness.dark, AppTheme.darkTheme.colorScheme.surface),
+    'dark': (
+      Brightness.dark,
+      AppTheme.dark(AppAccent.blue).colorScheme.surface,
+    ),
   }.entries) {
     final (brightness, card) = entry.value;
     final colors = {
@@ -73,7 +76,10 @@ void main() {
   }
 
   test('light input hint is at least 4.5 : 1 on white', () {
-    final hint = AppTheme.lightTheme.inputDecorationTheme.hintStyle!.color!;
+    final hint = AppTheme.light(AppAccent.blue)
+        .inputDecorationTheme
+        .hintStyle!
+        .color!;
     expect(_ratio(hint, Colors.white), greaterThanOrEqualTo(4.5));
   });
 }

@@ -99,24 +99,30 @@ Documented from [`lib/main.dart`](../lib/main.dart).
 | 4 | `ScreenProtector.protectDataLeakageOn()` | Enables platform screenshot/data-leak protection hooks |
 | 5 | `ScreenProtector.preventScreenshotOn()` | Applies screenshot blocking; on Android this sets `FLAG_SECURE` |
 | 6 | `disableScreenProtection()` | Only if the user turned off "Block screenshots" (`block_screenshots` in SharedPreferences) |
-| 7 | `runApp(const MyApp())` | Starts the widget tree |
+| 7 | `LocaleProvider(prefs)`, `ThemeProvider(prefs: prefs)`, `ConfigService().load()` | Language, theme and About config are read before the first frame, so neither the language nor the theme flashes |
+| 8 | `runApp(MyApp(...))` | Starts the widget tree; `home` is `SplashScreen` ([`lib/screens/splash_screen.dart`](../lib/screens/splash_screen.dart)) |
 
 Deferred initialization:
 
-- `SettingsProvider` loads persisted settings lazily after `runApp`.
+- `SettingsProvider` loads persisted settings lazily after `runApp`; `SplashScreen` waits for it,
+  then shows `AppRoot` ([`lib/screens/app_root.dart`](../lib/screens/app_root.dart)).
 - Database opening is lazy in [`lib/services/database_service.dart`](../lib/services/database_service.dart).
 - Encryption-key bootstrap is lazy in [`lib/services/encryption_service.dart`](../lib/services/encryption_service.dart).
-- Accounts load only after settings initialization and only when the app is not locked.
+- Accounts load once, from `HomeScreen`, which is shown only when the app is unlocked (at start-up
+  or after the lock screen). `AccountsProvider` does not load in its constructor.
 
 ---
 
 ## 6. App Lifecycle Behavior
 
-Primary lifecycle handling is implemented in [`lib/main.dart`](../lib/main.dart) and supported by `SettingsProvider`.
+Lifecycle handling is in one place, `AppRoot` ([`lib/screens/app_root.dart`](../lib/screens/app_root.dart)),
+supported by `SettingsProvider`. Touches for the idle auto-lock are noted by one `Listener` in
+`MaterialApp.builder` ([`lib/main.dart`](../lib/main.dart)), which calls
+`SettingsProvider.recordActivity()`.
 
 | Lifecycle State | App Behavior |
 |----------------|--------------|
-| `resumed` | Re-evaluates lock policy through `SettingsProvider.onAppResumed()` |
+| `resumed` | Re-evaluates lock policy through `SettingsProvider.onAppResumed()` and restarts the idle auto-lock timer |
 | `inactive` | Does not lock; intentionally ignores transient overlays like dialogs and calls |
 | `paused` | Locks the app if app lock is enabled and clears decrypted OTP cache |
 | `detached` | No custom handler today |
@@ -258,8 +264,8 @@ no public release):
 - Navigation approach: `Navigator 1.0`
 - Route definition location: route-level screens are pushed directly from widgets; app root is in
   [`lib/main.dart`](../lib/main.dart)
-- Protected-route strategy: `_AppRoot` switches between `LockScreen` and `HomeScreen` based on
-  `SettingsProvider`
+- Protected-route strategy: `AppRoot` ([`lib/screens/app_root.dart`](../lib/screens/app_root.dart))
+  switches between `LockScreen` and `HomeScreen` based on `SettingsProvider`
 - Deep-link support: `no`
 
 ---

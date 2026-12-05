@@ -1,21 +1,19 @@
-// File Path: sreerajp_authenticator/lib/screens/qr_scanner_screen.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2025 October 12
 // Description: Screen to scan QR codes for adding new accounts.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../models/account.dart';
-import '../providers/account_provider.dart';
-import '../services/google_migration_service.dart';
-import '../services/otp_service.dart';
-import '../services/qr_image_service.dart';
-import '../utils/app_logger.dart';
-import '../widgets/qr_camera_view.dart';
-import 'import_review_screen.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/services/google_migration_service.dart';
+import 'package:sreerajp_authenticator/services/otp_service.dart';
+import 'package:sreerajp_authenticator/services/qr_image_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/widgets/qr_camera_view.dart';
+import 'package:sreerajp_authenticator/screens/import_review_screen.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});

@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/services/data_wipe_service.dart
 // Author: Sreeraj P
 // Description: Deletes all local app data for the "Delete all data" action
 // (docs/security.md §13).
@@ -9,8 +8,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/app_logger.dart';
-import 'database_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/services/database_service.dart';
 
 class DataWipeService {
   DataWipeService({Future<List<Directory>> Function()? appDirectories})

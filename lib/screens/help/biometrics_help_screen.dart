@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/help/biometrics_help_screen.dart
 // Author: Sreeraj P
 // Description: User-facing guide for biometric authentication, device lock, PIN fallback, and auto-lock
 
@@ -7,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/config/app_config.dart';
 
-import '../../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 class BiometricsHelpScreen extends StatelessWidget {
   const BiometricsHelpScreen({super.key});

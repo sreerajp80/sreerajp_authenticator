@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/help/backup_help_screen.dart
 // Author: Sreeraj P
 // Description: User-facing guide for encrypted backups, password protection, and safe restore
 
@@ -7,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 import 'package:sreerajp_authenticator/config/app_config.dart';
 
-import '../../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 class BackupHelpScreen extends StatelessWidget {
   const BackupHelpScreen({super.key});

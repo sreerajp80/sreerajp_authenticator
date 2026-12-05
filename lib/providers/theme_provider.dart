@@ -1,16 +1,15 @@
-// File Path: sreerajp_authenticator/lib/providers/theme_provider.dart
 // Author: Sreeraj P
-// Created: 2025 September 25
-// Last Modified: 2025 September 25
 // Description: A provider to manage and persist theme settings (light, dark, system) using SharedPreferences.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../utils/theme.dart';
+import 'package:sreerajp_authenticator/utils/theme.dart';
 
 class ThemeProvider extends ChangeNotifier {
-  static const String _themeKey = 'theme_mode';
+  /// Saved theme mode (a [ThemeMode] index). Also the key that sync checks
+  /// to see whether this device has already chosen a theme.
+  static const String themeModeKey = 'theme_mode';
   static const String _accentKey = 'accent_color';
   ThemeMode _themeMode = ThemeMode.system;
   AppAccent _accent = AppAccent.blue;
@@ -18,15 +17,30 @@ class ThemeProvider extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   AppAccent get accent => _accent;
 
-  ThemeProvider() {
-    _loadTheme();
+  /// Pass [prefs] (read before `runApp`) so the first frame already has the
+  /// saved theme and never flashes the wrong one. Without it, the theme is
+  /// read in the background.
+  ThemeProvider({SharedPreferences? prefs}) {
+    if (prefs != null) {
+      _readFrom(prefs);
+    } else {
+      _loadTheme();
+    }
+  }
+
+  /// A saved index that is missing or out of range falls back to system.
+  static ThemeMode themeModeFromIndex(int? index) =>
+      index != null && index >= 0 && index < ThemeMode.values.length
+      ? ThemeMode.values[index]
+      : ThemeMode.system;
+
+  void _readFrom(SharedPreferences prefs) {
+    _themeMode = themeModeFromIndex(prefs.getInt(themeModeKey));
+    _accent = AppAccent.fromName(prefs.getString(_accentKey));
   }
 
   Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final themeIndex = prefs.getInt(_themeKey) ?? 0;
-    _themeMode = ThemeMode.values[themeIndex];
-    _accent = AppAccent.fromName(prefs.getString(_accentKey));
+    _readFrom(await SharedPreferences.getInstance());
     notifyListeners();
   }
 
@@ -36,7 +50,7 @@ class ThemeProvider extends ChangeNotifier {
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_themeKey, mode.index);
+    await prefs.setInt(themeModeKey, mode.index);
     notifyListeners();
   }
 

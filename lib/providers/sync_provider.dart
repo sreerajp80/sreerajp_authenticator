@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/providers/sync_provider.dart
 // Author: Sreeraj P
 // Description: Drives the P2P LAN sync UI. On the host (sender) side it binds a
 //   listener, holds the authenticated connection open, and pushes the chosen
@@ -14,13 +13,13 @@ import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 
-import '../models/account.dart';
-import '../providers/account_provider.dart';
-import '../services/encryption_service.dart';
-import '../services/optical_sync_service.dart';
-import '../services/p2p_sync_service.dart';
-import '../utils/app_logger.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/services/encryption_service.dart';
+import 'package:sreerajp_authenticator/services/optical_sync_service.dart';
+import 'package:sreerajp_authenticator/services/p2p_sync_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 /// Summary of one completed sync, shown to the user. On the host it reports what
 /// was sent; on the client it reports what was added / skipped / applied.

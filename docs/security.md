@@ -294,8 +294,12 @@ and a small set of non-sensitive settings. No server, no account, no internet.
 
 Security must not make the app hard to use or slow (engineering standard §15.6).
 
-- Lock grace period after backgrounding: auto-lock timeout, default 60 seconds, user can change it
-  in Settings (`SettingsProvider.autoLockTimeout`).
+- Leaving the app locks it at once; there is no grace period after backgrounding.
+- Idle lock while the app is open: after the auto-lock time without a touch, default 60 seconds,
+  user can change it in Settings or turn it off ("Only when leaving")
+  (`SettingsProvider.autoLockTimeout`, `AppConstants.autoLockTimeoutOptions`). Touches are noted by
+  one `Listener` at the app root. Text typed on the on-screen keyboard is not a touch in the app
+  (only the home search box counts it).
 - Fallback when biometrics are not available: app PIN.
 - Response to rooted or emulator devices: none — out of scope (§3); blocking would hurt real users
   without stopping a determined attacker.

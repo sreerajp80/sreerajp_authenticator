@@ -1,11 +1,10 @@
-// File Path: sreerajp_authenticator/lib/widgets/add_account/tag_autocomplete_field.dart
 // Author: Sreeraj P
 // Description: Autocomplete tag input field with instant matching on 1st character and tag browser support
 
 import 'package:material_ui/material_ui.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import 'browse_tags_bottom_sheet.dart';
+import 'package:sreerajp_authenticator/widgets/add_account/browse_tags_bottom_sheet.dart';
 
 class TagAutocompleteField extends StatefulWidget {
   final TextEditingController controller;

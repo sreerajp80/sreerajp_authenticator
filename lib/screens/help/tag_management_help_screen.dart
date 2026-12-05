@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/help/tag_management_help_screen.dart
 // Author: Sreeraj P
 // Description: User-facing guide for tags, tag cloud, filtering, and tag management
 
@@ -6,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../../providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
 
 class TagManagementHelpScreen extends StatelessWidget {
   const TagManagementHelpScreen({super.key});

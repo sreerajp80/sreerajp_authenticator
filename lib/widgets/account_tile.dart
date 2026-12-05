@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/widgets/account_tile.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2025 October 18
 // Description: Widget for displaying individual account tiles with OTP codes and countdown timer.
 
 import 'dart:async';
@@ -12,16 +10,16 @@ import 'package:provider/provider.dart';
 
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../models/account.dart';
-import '../providers/account_provider.dart';
-import '../services/clipboard_service.dart';
-import '../services/otp_service.dart';
-import '../utils/constants.dart';
-import '../utils/app_logger.dart';
-import '../utils/theme.dart';
-import 'account_tile/account_avatar.dart';
-import 'account_tile/otp_code_display.dart';
-import 'account_tile/timer_indicator.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/services/clipboard_service.dart';
+import 'package:sreerajp_authenticator/services/otp_service.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/theme.dart';
+import 'package:sreerajp_authenticator/widgets/account_tile/account_avatar.dart';
+import 'package:sreerajp_authenticator/widgets/account_tile/otp_code_display.dart';
+import 'package:sreerajp_authenticator/widgets/account_tile/timer_indicator.dart';
 
 class AccountTile extends StatefulWidget {
   final Account account;

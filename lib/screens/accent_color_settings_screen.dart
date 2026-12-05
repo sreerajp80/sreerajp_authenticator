@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/accent_color_settings_screen.dart
 // Author: Sreeraj P
 // Description: Configuration screen for choosing the app's accent colour with live feedback
 
@@ -6,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/settings_provider.dart';
-import '../providers/theme_provider.dart';
-import '../utils/theme.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/utils/theme.dart';
 
 /// The name of an accent colour in the active language.
 String accentColorName(AppLocalizations l10n, AppAccent accent) {

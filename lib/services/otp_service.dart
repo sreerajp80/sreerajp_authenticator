@@ -1,7 +1,5 @@
-// File Path: sreerajp_authenticator/lib/services/otp_service.dart
 // Author: Sreeraj P
 // Created: 2025 September 25
-// Last Modified: 2025 October 12
 // Description: Widget for displaying individual account tiles with OTP codes and countdown timer.
 
 import 'dart:convert';
@@ -11,10 +9,10 @@ import 'dart:typed_data';
 import 'package:base32/base32.dart';
 import 'package:crypto/crypto.dart';
 
-import '../models/account.dart';
-import '../services/encryption_service.dart';
-import '../utils/app_logger.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/models/account.dart';
+import 'package:sreerajp_authenticator/services/encryption_service.dart';
+import 'package:sreerajp_authenticator/utils/app_logger.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 abstract class OTPException implements Exception {
   final String message;
@@ -71,7 +69,8 @@ class OTPService {
 
   static const String _steamAlphabet = '23456789BCDFGHJKMNPQRTVWXY';
   static final RegExp _base32Regex = RegExp(r'^[A-Z2-7]+$');
-  static final RegExp _hexRegex = RegExp(r'^[0-9A-FA-F]+$');
+  // The secret is upper-cased before this check.
+  static final RegExp _hexRegex = RegExp(r'^[0-9A-F]+$');
 
   static String _cleanSecret(String secret) {
     return secret.toUpperCase().replaceAll(' ', '').replaceAll('-', '');
@@ -187,31 +186,6 @@ class OTPService {
         (digest.bytes[offset + 3] & 0xff);
 
     return (binary % pow(10, digits).toInt()).toString().padLeft(digits, '0');
-  }
-
-  /// Generate OTP Auth URI for the account
-  static String generateOtpAuthUri(Account account, String plainSecret) {
-    final isHotp = account.type.toLowerCase() == 'hotp';
-    final params = <String, String>{
-      'secret': _cleanSecret(plainSecret),
-      'issuer': account.issuer ?? account.name,
-      'algorithm': account.algorithm,
-      'digits': account.digits.toString(),
-      if (isHotp)
-        'counter': (account.counter ?? 0).toString()
-      else
-        'period': account.period.toString(),
-    };
-
-    final queryString = params.entries
-        .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
-        .join('&');
-
-    final label = account.issuer != null
-        ? '${Uri.encodeComponent(account.issuer!)}:${Uri.encodeComponent(account.name)}'
-        : Uri.encodeComponent(account.name);
-
-    return 'otpauth://${isHotp ? 'hotp' : 'totp'}/$label?$queryString';
   }
 
   // === MAIN TOTP GENERATION METHODS ===
@@ -497,11 +471,6 @@ class OTPService {
         }
       }
     }
-  }
-
-  static int getRemainingSeconds(int period) {
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    return period - (now % period);
   }
 
   static Account? parseOtpAuthUri(String uriStr) {

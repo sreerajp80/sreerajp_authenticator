@@ -1156,7 +1156,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get titleAutoLockTimeout => 'സ്വയം ലോക്ക് സമയം';
 
   @override
-  String get labelLockImmediately => 'ഉടൻ';
+  String get labelLockOnLeaveOnly => 'ആപ്പ് വിടുമ്പോൾ മാത്രം';
 
   @override
   String labelMinutesCount(int minutes) {
@@ -2500,7 +2500,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get helpLock07 =>
-      'ആപ്പ് വിടുമ്പോഴോ മറ്റൊരു ആപ്പിലേക്ക് മാറുമ്പോഴോ ഫോൺ സ്ക്രീൻ പൂട്ടുമ്പോഴോ ആപ്പ് ഉടൻ പൂട്ടും. തുറന്നിരിക്കുമ്പോൾ, സ്വയം ലോക്ക് സമയം കഴിഞ്ഞാലും പൂട്ടും.';
+      'ആപ്പ് വിടുമ്പോഴോ മറ്റൊരു ആപ്പിലേക്ക് മാറുമ്പോഴോ ഫോൺ സ്ക്രീൻ പൂട്ടുമ്പോഴോ ആപ്പ് ഉടൻ പൂട്ടും. തുറന്നിരിക്കുമ്പോൾ, സ്വയം ലോക്ക് സമയത്തേക്ക് സ്ക്രീനിൽ തൊട്ടില്ലെങ്കിലും പൂട്ടും.';
 
   @override
   String get helpLock08 =>

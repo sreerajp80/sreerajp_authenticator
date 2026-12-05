@@ -1,4 +1,3 @@
-// File Path: sreerajp_authenticator/lib/screens/send_to_device_screen.dart
 // Author: Sreeraj P
 // Description: Host (sender) UI for P2P LAN sync, shown while the device is
 //   hosting. Two tabs: "Server Details" (QR + connection info + live connection
@@ -11,12 +10,13 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:sreerajp_authenticator/l10n/app_localizations.dart';
 
-import '../providers/account_provider.dart';
-import '../providers/settings_provider.dart';
-import '../providers/sync_provider.dart';
-import '../services/clipboard_service.dart';
-import '../services/p2p_sync_service.dart';
-import '../utils/constants.dart';
+import 'package:sreerajp_authenticator/providers/account_provider.dart';
+import 'package:sreerajp_authenticator/providers/settings_provider.dart';
+import 'package:sreerajp_authenticator/providers/sync_provider.dart';
+import 'package:sreerajp_authenticator/providers/theme_provider.dart';
+import 'package:sreerajp_authenticator/services/clipboard_service.dart';
+import 'package:sreerajp_authenticator/services/p2p_sync_service.dart';
+import 'package:sreerajp_authenticator/utils/constants.dart';
 
 /// Tabbed host view. Rendered by `SyncScreen` while the state is [SyncHosting].
 class SendToDeviceView extends StatefulWidget {
@@ -62,9 +62,9 @@ class _SendToDeviceViewState extends State<SendToDeviceView>
 
   Future<void> _fullSync() async {
     final accounts = context.read<AccountsProvider>().accounts;
-    final settings = context
-        .read<SettingsProvider>()
-        .syncableSettingsSnapshot();
+    final settings = context.read<SettingsProvider>().syncableSettingsSnapshot(
+      context.read<ThemeProvider>(),
+    );
     await context.read<SyncProvider>().sendFullSync(
       accounts: accounts,
       settingsSnapshot: settings,
@@ -77,9 +77,9 @@ class _SendToDeviceViewState extends State<SendToDeviceView>
       return;
     }
     final accounts = context.read<AccountsProvider>().accounts;
-    final settings = context
-        .read<SettingsProvider>()
-        .syncableSettingsSnapshot();
+    final settings = context.read<SettingsProvider>().syncableSettingsSnapshot(
+      context.read<ThemeProvider>(),
+    );
     await context.read<SyncProvider>().sendSelectiveSync(
       accounts: accounts,
       settingsSnapshot: settings,

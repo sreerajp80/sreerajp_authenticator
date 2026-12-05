@@ -65,10 +65,9 @@ Other details:
   plain TOTP/HOTP. Steam Guard and Blizzard have fixed parameters of
   their own that don't come from those dropdowns: Steam is always 5 digits,
   Blizzard is always 8 digits.
-- `otp_service.dart` has a `generateOtpAuthUri` function that can build a
-  plain `otpauth://` URI from a decrypted secret, but nothing in the app
-  calls it today — it is not wired to any screen (no "share as QR" feature
-  exists yet).
+- There is no "share as QR" / export-as-`otpauth://` feature. (An unused
+  `generateOtpAuthUri` helper was removed in
+  `plans/20261205_231529_audit-fixes-and-cleanup.md`.)
 
 ---
 
@@ -135,9 +134,12 @@ Screens: Security, Lock, Permissions. Services: `auth_service.dart`,
     the user turns it off again.
 - **PIN lockout**: after repeated wrong PIN attempts, the app locks out for
   increasing time — 30 s, 60 s, 5 min, then 30 min for 8+ attempts.
-- **Auto-lock**: configurable timeout (Immediately / 30 s / 1 min / 5 min /
-  10 min) after the app is backgrounded. Paused automatically during a
-  backup/restore or a device sync so it doesn't cut off a long operation.
+- **Auto-lock**: the app locks as soon as the user leaves it (switches apps,
+  goes home or turns the screen off). While it is open, it also locks after a
+  set time without a touch (Only when leaving / 30 s / 1 min / 5 min /
+  10 min; "Only when leaving" turns this idle lock off). Both are paused
+  during a backup/restore or a device sync so they don't cut off a long
+  operation.
 - **Encryption at rest**: AES-256-GCM for account secrets.
 - **Screen protection**: blocks screenshots and screen recording, and hides
   the app's content in the Android recent-apps switcher (`FLAG_SECURE`). On by
@@ -250,8 +252,8 @@ server or internet involved in any of them.
   Settings → Appearance. Applied at once and kept on this device only (not synced).
   There is no red choice, because the timer turns red for a code's last 5 seconds.
 - Account cards show the first tag and then `+N`; a screen reader hears every tag.
-- Custom look and feel (raised 3D-style cards), custom Inter app font, swipe
-  actions, animated FAB, gradient app bar.
+- Custom look and feel (raised 3D-style cards), bundled Noto fonts for
+  Malayalam and Sanskrit, swipe actions, animated FAB, gradient app bar.
 - **Home screen**: two tabs — Accounts (search, tag filter, sortable list)
   and Tags (tag cloud view).
 - **Settings screen** covers: theme, App Lock/security screen, backup &

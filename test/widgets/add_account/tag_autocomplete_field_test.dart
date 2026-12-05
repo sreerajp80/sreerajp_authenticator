@@ -1,5 +1,3 @@
-// File Path: sreerajp_authenticator/test/widgets/add_account/tag_autocomplete_field_test.dart
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sreerajp_authenticator/config/locale_config.dart';
